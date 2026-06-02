@@ -1,0 +1,44 @@
+// Components
+export { AuthShell } from "./components/AuthShell";
+export { AuthCardWrapper } from "./components/AuthCardWrapper";
+export { SignInForm } from "./components/SignInForm";
+export { SignUpForm } from "./components/SignUpForm";
+export { ProtectedRoute } from "./components/ProtectedRoute";
+export { Authenticating } from "./components/Authenticating";
+export { UnauthorizedView } from "./components/UnauthorizedView";
+
+// Hooks
+export { useAuthMutation } from "./hooks/useAuthMutation";
+export { useAuthSession } from "./hooks/useAuthSession";
+export { useRBAC } from "./hooks/useRBAC";
+export {
+  usePasswordValidation,
+  getPasswordStrengthTier,
+  getPasswordBarColor,
+} from "./hooks/usePasswordValidation";
+export type {
+  PasswordRule,
+  PasswordStrengthTier,
+  PasswordValidationResult,
+} from "./hooks/usePasswordValidation";
+
+// Store
+export { useAuthStore } from "./store/auth.store";
+export type { AuthState } from "./store/auth.store";
+
+// Services
+export { authService } from "./services/auth.service";
+export { RBACService } from "./services/rbac.service";
+export { AuthUserService } from "./services/authUser.service";
+
+// Types
+export type {
+  AuthUser,
+  TokenPair,
+  LoginResponse,
+  SigninPayload,
+  SignupPayload,
+  SignUpFormState,
+  SignUpStep,
+} from "./types/auth.types";
+export { SIGN_UP_INITIAL_STATE } from "./types/auth.types";

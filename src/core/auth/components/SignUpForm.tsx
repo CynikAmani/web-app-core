@@ -1,17 +1,18 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Label } from "@/shared/components/ui/label";
-import { Checkbox } from "@/shared/components/ui/checkbox";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
+import {
+  authGhostLinkClass,
+  authPrimaryButtonClass,
+  authSurfaceButtonClass,
+} from "@/core/auth/components/auth-form.styles";
 import { useSignUpForm } from "@/core/auth/hooks/useSignUpForm";
-import type { SignUpStep } from "@/core/auth/types/auth.types";
-import { PasswordInput } from "./PasswordInput";
-import { PasswordStrengthBar } from "./PasswordStrengthBar";
-import { PhonePrefixInput } from "./PhonePrefixInput";
-
-const STEP_LABELS = ["Profile", "Contact", "Credentials"] as const;
+import { StepContact } from "./sign-up/StepContact";
+import { StepCredentials } from "./sign-up/StepCredentials";
+import { StepIndicator } from "./sign-up/StepIndicator";
+import { StepProfile } from "./sign-up/StepProfile";
 
 interface SignUpFormProps {
   onSwitchToSignIn?: () => void;
@@ -24,7 +25,6 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
     patchForm,
     onEmailChange,
     onUseEmailAsUsernameChange,
-    onNext,
     onBack,
     onSubmit,
     genders,
@@ -37,12 +37,16 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
   } = useSignUpForm();
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="space-y-6"
+    >
       <StepIndicator current={step} />
 
       {displayError && (
         <div
-          className={`rounded-md border border-destructive bg-destructive/10 p-3 text-sm ${ui.typography.text.destructive}`}
+          className="rounded-lg border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"
           role="alert"
         >
           {displayError}
@@ -51,160 +55,37 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
 
       <div
         key={step}
-        className="animate-in fade-in slide-in-from-right-2 duration-300 space-y-4"
+        className="animate-in fade-in slide-in-from-right-2 space-y-4 duration-300"
       >
         {step === 1 && (
-          <>
-            <Field label="Full Name" htmlFor="fullName">
-              <input
-                id="fullName"
-                type="text"
-                autoComplete="name"
-                className={ui.compose.input()}
-                value={form.fullName}
-                onChange={(e) => patchForm({ fullName: e.target.value })}
-                required
-                disabled={isPending || lookupsLoading}
-              />
-            </Field>
-
-            <Field label="Gender" htmlFor="genderId">
-              <select
-                id="genderId"
-                className={ui.compose.input()}
-                value={form.genderId}
-                onChange={(e) => patchForm({ genderId: e.target.value })}
-                required
-                disabled={isPending || lookupsLoading}
-              >
-                <option value="">
-                  {lookupsLoading ? "Loading genders..." : "Select gender"}
-                </option>
-                {genders.map((g) => (
-                  <option key={g.genderId} value={String(g.genderId)}>
-                    {g.gender}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="District" htmlFor="districtId">
-              <select
-                id="districtId"
-                className={ui.compose.input()}
-                value={form.districtId}
-                onChange={(e) => patchForm({ districtId: e.target.value })}
-                required
-                disabled={isPending || lookupsLoading}
-              >
-                <option value="">
-                  {lookupsLoading ? "Loading districts..." : "Select district"}
-                </option>
-                {districts.map((d) => (
-                  <option key={d.id} value={String(d.id)}>
-                    {d.districtName}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </>
+          <StepProfile
+            form={form}
+            patchForm={patchForm}
+            genders={genders}
+            districts={districts}
+            lookupsLoading={lookupsLoading}
+            isPending={isPending}
+          />
         )}
 
         {step === 2 && (
-          <>
-            <Field label="National ID Number" htmlFor="nationalId">
-              <input
-                id="nationalId"
-                type="text"
-                autoComplete="off"
-                className={ui.compose.input()}
-                value={form.nationalId}
-                onChange={(e) =>
-                  patchForm({ nationalId: e.target.value.toUpperCase() })
-                }
-                required
-                disabled={isPending}
-              />
-            </Field>
-
-            <Field label="Phone Number" htmlFor="phone">
-              <PhonePrefixInput
-                id="phone"
-                value={form.phone}
-                onChange={(phone) => patchForm({ phone })}
-                disabled={isPending}
-                required
-              />
-            </Field>
-
-            <Field label="Email Address" htmlFor="email">
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                className={cn(
-                  ui.compose.input(),
-                  emailHint && ui.compose.input("error"),
-                )}
-                value={form.email}
-                onChange={(e) => onEmailChange(e.target.value)}
-                required
-                disabled={isPending}
-                aria-invalid={Boolean(emailHint)}
-              />
-              {emailHint && (
-                <p className={`text-xs ${ui.typography.text.destructive}`}>
-                  {emailHint}
-                </p>
-              )}
-            </Field>
-          </>
+          <StepContact
+            form={form}
+            patchForm={patchForm}
+            onEmailChange={onEmailChange}
+            emailHint={emailHint}
+            isPending={isPending}
+          />
         )}
 
         {step === 3 && (
-          <>
-            <Field label="Username" htmlFor="username">
-              <input
-                id="username"
-                type="text"
-                autoComplete="username"
-                className={ui.compose.input()}
-                value={form.username}
-                onChange={(e) => patchForm({ username: e.target.value })}
-                required
-                disabled={isPending || form.useEmailAsUsername}
-              />
-            </Field>
-
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="useEmailAsUsername"
-                checked={form.useEmailAsUsername}
-                onCheckedChange={(checked) =>
-                  onUseEmailAsUsernameChange(checked === true)
-                }
-                disabled={isPending}
-              />
-              <Label
-                htmlFor="useEmailAsUsername"
-                className="cursor-pointer text-sm font-normal"
-              >
-                Use email as username
-              </Label>
-            </div>
-
-            <Field label="Password" htmlFor="password">
-              <PasswordInput
-                id="password"
-                autoComplete="new-password"
-                value={form.password}
-                onChange={(password) => patchForm({ password })}
-                required
-                disabled={isPending}
-              />
-              <PasswordStrengthBar password={form.password} />
-            </Field>
-          </>
+          <StepCredentials
+            form={form}
+            patchForm={patchForm}
+            onUseEmailAsUsernameChange={onUseEmailAsUsernameChange}
+            isPending={isPending}
+            isPasswordValid={isPasswordValid}
+          />
         )}
       </div>
 
@@ -213,7 +94,7 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
           <button
             type="button"
             onClick={onBack}
-            className={cn(ui.compose.button("outline", "md"), "flex-1 gap-1")}
+            className={cn(authSurfaceButtonClass, "h-11 flex-1 gap-1")}
             disabled={isPending}
           >
             <ChevronLeft className="size-4" aria-hidden />
@@ -223,9 +104,8 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
 
         {step < 3 ? (
           <button
-            type="button"
-            onClick={onNext}
-            className={cn(ui.compose.button("brand", "md"), "flex-1 gap-1")}
+            type="submit"
+            className={cn(authPrimaryButtonClass, "h-11 flex-1 gap-1")}
             disabled={isPending || lookupsLoading}
           >
             Continue
@@ -234,7 +114,7 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
         ) : (
           <button
             type="submit"
-            className={cn(ui.compose.button("brand", "md"), "flex-1")}
+            className={cn(authPrimaryButtonClass, "h-11 flex-1")}
             disabled={isPending || !isPasswordValid}
           >
             {isPending ? "Creating account..." : "Create Account"}
@@ -242,79 +122,21 @@ export function SignUpForm({ onSwitchToSignIn }: SignUpFormProps) {
         )}
       </div>
 
-      <p className={`text-center text-sm ${ui.typography.text.secondary}`}>
-        Already have an account?{" "}
+      <p
+        className={cn(
+          "flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm",
+          ui.typography.text.secondary,
+        )}
+      >
+        <span>Already have an account?</span>
         <button
           type="button"
           onClick={onSwitchToSignIn}
-          className={`font-medium ${ui.typography.text.brand} hover:underline`}
+          className={authGhostLinkClass}
         >
           Sign in
         </button>
       </p>
     </form>
-  );
-}
-
-function StepIndicator({ current }: { current: SignUpStep }) {
-  return (
-    <div className="space-y-2">
-      <div className="flex justify-between gap-2">
-        {STEP_LABELS.map((label, index) => {
-          const stepNumber = (index + 1) as SignUpStep;
-          const isActive = stepNumber === current;
-          const isComplete = stepNumber < current;
-
-          return (
-            <div key={label} className="flex flex-1 flex-col items-center gap-1">
-              <div
-                className={cn(
-                  "flex size-8 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-200",
-                  isActive && "bg-brand text-primary-foreground",
-                  isComplete && "bg-emerald-500/15 text-emerald-600",
-                  !isActive &&
-                    !isComplete &&
-                    "bg-muted text-muted-foreground",
-                )}
-                aria-current={isActive ? "step" : undefined}
-              >
-                {stepNumber}
-              </div>
-              <span
-                className={cn(
-                  "text-[10px] font-medium uppercase tracking-wide sm:text-xs",
-                  isActive ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {label}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      <div className="h-1 overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full rounded-full bg-brand transition-all duration-300 ease-out"
-          style={{ width: `${(current / 3) * 100}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
-    </div>
   );
 }

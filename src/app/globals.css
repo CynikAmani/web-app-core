@@ -5,130 +5,236 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-brand: hsl(var(--brand));
+  --color-brand-dark: hsl(var(--brand-dark));
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-brand: var(--brand);
-  --color-brand-dark: var(--brand-dark);
+  
+  /* Modern premium smooth radius scale */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Premium Light Mode: Sleek, high-end SaaS surface structure (Zinc-tinted)
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --brand: oklch(0.723 0.219 142.5);
-  --brand-dark: oklch(0.627 0.194 142.5);
+  --background: 240 5% 98%;          /* Ultra-light gray/zinc base layer (OpenAI/Stripe style) */
+  --foreground: 240 10% 4%;           /* Deep near-black obsidian text */
+
+  --card: 0 0% 100%;                  /* Pure white floating cards to lift off the background */
+  --card-foreground: 240 10% 4%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 4%;
+
+  /* Premium Gold/Amber Brand Palette */
+  --primary: 38 92% 50%;
+  --primary-foreground: 26 83% 10%;
+
+  --secondary: 240 5% 90%;            /* Clean structural gray for secondary actions */
+  --secondary-foreground: 240 10% 4%;
+
+  --muted: 240 5% 94%;                /* Perfectly stepped text & element backing colors */
+  --muted-foreground: 240 4% 46%;
+
+  --accent: 43 96% 92%;               /* Soft brand-tinted hover background highlight */
+  --accent-foreground: 26 83% 14%;
+
+  /* Semantics */
+  --success: 142 72% 29%;
+  --success-foreground: 0 0% 100%;
+  --warning: 25 95% 40%;
+  --warning-foreground: 0 0% 100%;
+  --destructive: 0 84% 44%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 240 6% 90%;               /* Crisp, hairline layout lines */
+  --input: 240 6% 90%;
+  --ring: 38 92% 50%;
+
+  --brand: 38 92% 50%;
+  --brand-dark: 32 95% 40%;
+
+  --chart-1: 38 92% 50%;
+  --chart-2: 142 72% 29%;
+  --chart-3: 25 95% 40%;
+  --chart-4: 0 84% 44%;
+  --chart-5: 240 4% 46%;
+
+  --radius: 0.75rem;                  /* Modern, slightly more rounded geometric appeal */
+
+  /* Sidebar styling matching the structural flow */
+  --sidebar: 240 5% 95%;
+  --sidebar-foreground: 240 10% 4%;
+  --sidebar-primary: 38 92% 50%;
+  --sidebar-primary-foreground: 26 83% 10%;
+  --sidebar-accent: 240 5% 90%;
+  --sidebar-accent-foreground: 240 10% 4%;
+  --sidebar-border: 240 6% 88%;
+  --sidebar-ring: 38 92% 50%;
 }
 
+/*
+ * Premium Dark Mode: Cinematic Obsidian Tier (OpenAI / Threads / IG Web feel)
+ * Utilizes meticulously mapped steps of deep zinc/slate tones rather than harsh pure black.
+ */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --brand: oklch(0.723 0.219 142.5);
-  --brand-dark: oklch(0.627 0.194 142.5);
+  --background: 240 10% 3.9%;         /* Deep matte dark background (#0a0a0a equivalent) */
+  --foreground: 0 0% 98%;             /* Soft off-white text to prevent eye fatigue */
+
+  --card: 240 10% 7%;                 /* Elevated surface layer for cards/sections (#121212) */
+  --card-foreground: 0 0% 98%;
+
+  --popover: 240 10% 9%;               /* Slightly higher float elevation for modals/menus */
+  --popover-foreground: 0 0% 98%;
+
+  /* Premium Gold/Amber Brand - Balanced brightness for dark viewports */
+  --primary: 42 95% 53%;
+  --primary-foreground: 240 10% 3.9%;
+
+  --secondary: 240 6% 12%;            /* Clean button and form backgrounds */
+  --secondary-foreground: 0 0% 98%;
+
+  --muted: 240 6% 12%;                /* Secondary subtle indicators */
+  --muted-foreground: 240 5% 65%;
+
+  --accent: 240 6% 15%;               /* Smooth list row hover state */
+  --accent-foreground: 0 0% 98%;
+
+  /* Balanced Semantics for Dark mode */
+  --success: 142 69% 41%;
+  --success-foreground: 240 10% 3.9%;
+  --warning: 32 95% 51%;
+  --warning-foreground: 240 10% 3.9%;
+  --destructive: 0 84% 56%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 240 6% 13%;               /* Subtle, high-end border separating layouts (#212121) */
+  --input: 240 6% 12%;
+  --ring: 42 95% 53%;
+
+  --brand: 42 95% 53%;
+  --brand-dark: 38 92% 50%;
+
+  --chart-1: 42 95% 53%;
+  --chart-2: 142 69% 41%;
+  --chart-3: 32 95% 51%;
+  --chart-4: 0 84% 56%;
+  --chart-5: 240 5% 65%;
+
+  --sidebar: 240 10% 5%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-primary: 42 95% 53%;
+  --sidebar-primary-foreground: 240 10% 3.9%;
+  --sidebar-accent: 240 6% 12%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-border: 240 6% 11%;
+  --sidebar-ring: 42 95% 53%;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-
+  html {
+    @apply scroll-smooth;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  table {
+    @apply text-foreground;
+  }
+  td[data-numeric],
+  th[data-numeric],
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .auth-dot-grid {
+    background-image: radial-gradient(
+      circle at center,
+      hsl(var(--border) / 0.9) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+  }
+
+  .auth-step-segment-fill {
+    transition:
+      width 0.75s cubic-bezier(0.32, 0.72, 0, 1),
+      background-color 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+      box-shadow 0.6s ease;
+  }
+
+  .auth-step-head {
+    transition: left 0.75s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .auth-step-glow-brand {
+    box-shadow: 0 0 12px 2px hsl(var(--brand) / 0.45);
+  }
+
+  .auth-step-glow-emerald {
+    box-shadow: 0 0 14px 3px rgb(16 185 129 / 0.42);
+  }
+
+  .auth-skeleton-pulse {
+    animation: auth-skeleton-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes auth-skeleton-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.9;
+    }
   }
 }

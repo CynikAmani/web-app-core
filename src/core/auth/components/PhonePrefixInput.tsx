@@ -35,12 +35,12 @@ export function PhonePrefixInput({
   return (
     <div
       className={cn(
-        "flex overflow-hidden rounded-md border border-border bg-input",
-        "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
+        "flex h-11 overflow-hidden rounded-lg border border-border bg-background/60 shadow-inner shadow-black/3 transition-all duration-200 dark:border-border/50 dark:bg-background dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]",
+        "focus-within:ring-2 focus-within:ring-brand/20 dark:shadow-black/20",
       )}
     >
       <span
-        className="flex shrink-0 items-center border-r border-border bg-muted/60 px-3 text-sm font-medium text-foreground select-none"
+        className="flex h-11 shrink-0 items-center border-r border-border bg-muted/60 px-3 text-[13px] font-medium text-foreground select-none"
         aria-hidden
       >
         {PHONE_PREFIX}
@@ -52,7 +52,7 @@ export function PhonePrefixInput({
         autoComplete="tel-national"
         className={cn(
           ui.compose.input(),
-          "rounded-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0",
+          "h-11 rounded-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0",
         )}
         placeholder="9XX XXX XXX"
         value={value}

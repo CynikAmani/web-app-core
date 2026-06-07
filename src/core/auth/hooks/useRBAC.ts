@@ -1,25 +1,28 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAuthStore } from "@/core/auth/store/auth.store";
 import { RBACService } from "@/core/auth/services/rbac.service";
+import { useAuthUser } from "@/core/auth/hooks/useAuthUser";
 
 /**
- * Reactive RBAC for components. All checks delegate to {@link RBACService}
- * so logic stays in one place and always reads the latest store snapshot.
+ * Reactive RBAC for components. Roles and permissions are sourced once from
+ * {@link useAuthUser}; checks run against that snapshot via {@link RBACService}.
  */
 export function useRBAC() {
-  const user = useAuthStore((state) => state.user);
+  const { roles, permissions } = useAuthUser();
 
   return useMemo(
     () => ({
-      roles: RBACService.getRoles(),
-      permissions: RBACService.getPermissions(),
-      hasRole: RBACService.hasRole,
-      hasPermission: RBACService.hasPermission,
-      hasAnyRole: RBACService.hasAnyRole,
-      hasAnyPermission: RBACService.hasAnyPermission,
+      roles,
+      permissions,
+      hasRole: (role: string) => RBACService.hasRole(role, roles),
+      hasPermission: (permission: string) =>
+        RBACService.hasPermission(permission, permissions),
+      hasAnyRole: (required: readonly string[]) =>
+        RBACService.hasAnyRole(required, roles),
+      hasAnyPermission: (required: readonly string[]) =>
+        RBACService.hasAnyPermission(required, permissions),
     }),
-    [user],
+    [roles, permissions],
   );
 }

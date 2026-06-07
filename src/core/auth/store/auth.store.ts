@@ -6,6 +6,8 @@ export interface AuthState {
   user: AuthUser | null;
   accessToken: string | null;
   refreshToken: string | null;
+  /** False until persisted session data is restored from storage. */
+  hasHydrated: boolean;
   isLoading: boolean;
   setAuth: (data: LoginResponse) => void;
   setTokens: (tokens: TokenPair) => void;
@@ -18,6 +20,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       accessToken: null,
       refreshToken: null,
+      hasHydrated: false,
       isLoading: false,
       setAuth: (data) =>
         set({

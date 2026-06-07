@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/core/theme/ThemeProvider"
+import { AuthStoreHydrator } from "@/core/auth/components/AuthStoreHydrator"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,8 +15,8 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Keep - Next.js Note App",
-  description: "Your personal note-taking app built with Next.js and TypeScript.",
+  title: "XanderCreditors",
+  description: "Streamlining your debt management",
 }
 
 export default function RootLayout({
@@ -24,11 +25,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-             {children}
+          <AuthStoreHydrator>{children}</AuthStoreHydrator>
         </ThemeProvider>
       </body>
     </html>

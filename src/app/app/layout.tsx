@@ -1,5 +1,5 @@
-import { ProtectedRoute } from "@/core/auth";
-import { AppLayout } from "@/shared/components/layout/AppLayout";
+import { AuthGuard } from "@/core/auth";
+import { AppLayout } from "@/shared/components/layout";
 
 export default function ProtectedAppLayout({
   children,
@@ -7,8 +7,8 @@ export default function ProtectedAppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ProtectedRoute>
+    <AuthGuard>
       <AppLayout>{children}</AppLayout>
-    </ProtectedRoute>
+    </AuthGuard>
   );
 }

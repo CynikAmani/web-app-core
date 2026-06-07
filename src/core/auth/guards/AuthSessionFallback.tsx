@@ -2,7 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 
-export function Authenticating() {
+export function AuthSessionFallback() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="space-y-4 text-center">

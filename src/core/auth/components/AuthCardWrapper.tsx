@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { StickyNote } from "lucide-react";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 
@@ -19,21 +18,30 @@ export function AuthCardWrapper({
   return (
     <div
       className={cn(
-        "w-full max-w-md animate-in fade-in slide-in-from-bottom-2 duration-300",
+        "w-full animate-in fade-in slide-in-from-bottom-3 duration-500",
         className,
       )}
     >
-      <div className={cn(ui.compose.card("lg"), "shadow-lg backdrop-blur-sm")}>
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-xl bg-brand/10">
-            <StickyNote className="size-6 text-brand" aria-hidden />
+      <div className="relative rounded-2xl bg-linear-to-b from-zinc-200/60 via-zinc-200/40 to-zinc-200/20 p-px shadow-[0_8px_40px_-12px_rgba(0,0,0,0.04)] dark:from-brand/25 dark:via-border/40 dark:to-border/20 dark:shadow-[0_8px_40px_-12px_hsl(var(--brand)/0.20)]">
+        <div className="overflow-hidden rounded-[calc(var(--radius-2xl)-1px)] bg-card/90 backdrop-blur-xl">
+          <div
+            className="h-px w-full bg-linear-to-r from-transparent via-brand/15 to-transparent dark:via-brand/50"
+            aria-hidden
+          />
+
+          <div className="p-6 sm:p-7">
+            <header className="mb-7 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+                Get started
+              </p>
+              <h1 className={ui.typography.heading.lg}>{title}</h1>
+              <p className={cn("max-w-[32ch] text-sm leading-relaxed", ui.typography.text.secondary)}>
+                {description}
+              </p>
+            </header>
+            {children}
           </div>
-          <h1 className={ui.typography.heading.md}>{title}</h1>
-          <p className={cn("mt-1 text-sm", ui.typography.text.secondary)}>
-            {description}
-          </p>
         </div>
-        {children}
       </div>
     </div>
   );

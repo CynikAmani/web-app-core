@@ -117,6 +117,15 @@ export function useSignUpForm({
     async (event: React.FormEvent) => {
       event.preventDefault();
       clearError();
+
+      if (step < 3) {
+        if (!validateStep(step)) return;
+        setStep((current) =>
+          current < 3 ? ((current + 1) as SignUpStep) : current,
+        );
+        return;
+      }
+
       if (!validateStep(3)) return;
 
       try {
@@ -141,6 +150,7 @@ export function useSignUpForm({
       onSuccessRedirect,
       router,
       signup,
+      step,
       validateStep,
     ],
   );

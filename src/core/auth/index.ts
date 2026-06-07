@@ -3,13 +3,16 @@ export { AuthShell } from "./components/AuthShell";
 export { AuthCardWrapper } from "./components/AuthCardWrapper";
 export { SignInForm } from "./components/SignInForm";
 export { SignUpForm } from "./components/SignUpForm";
-export { ProtectedRoute } from "./components/ProtectedRoute";
-export { Authenticating } from "./components/Authenticating";
+export { AuthStoreHydrator } from "./components/AuthStoreHydrator";
+export { AuthGuard } from "./guards/AuthGuard";
+export { AuthSessionFallback } from "./guards/AuthSessionFallback";
+export { PermissionGuard } from "./components/PermissionGuard";
 export { UnauthorizedView } from "./components/UnauthorizedView";
 
 // Hooks
 export { useAuthMutation } from "./hooks/useAuthMutation";
 export { useAuthSession } from "./hooks/useAuthSession";
+export { useAuthUser } from "./hooks/useAuthUser";
 export { useRBAC } from "./hooks/useRBAC";
 export {
   usePasswordValidation,

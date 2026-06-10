@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Lock, User } from "lucide-react";
 import { Label } from "@/shared/components/ui/label";
 import { ui } from "@/shared/config/uiClasses";
@@ -11,6 +12,7 @@ import {
   authPrimaryButtonLgClass,
 } from "@/core/auth/components/auth-form.styles";
 import { PasswordInput } from "@/core/auth/components/PasswordInput";
+import { PASSWORD_RESET_PATH } from "@/core/auth/config/auth.routes";
 import { useSignInForm } from "@/core/auth/hooks/useSignInForm";
 
 interface SignInFormProps {
@@ -83,9 +85,17 @@ export function SignInForm({ onSwitchToSignUp }: SignInFormProps) {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="password" className="text-[0.8125rem] font-medium">
-                    Password
-                  </Label>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password" className="text-[0.8125rem] font-medium">
+                      Password
+                    </Label>
+                    <Link
+                      href={PASSWORD_RESET_PATH}
+                      className="text-xs font-medium text-brand transition-colors duration-200 hover:text-brand-dark hover:underline underline-offset-4"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                   <div className="group relative">
                     <Lock
                       className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground transition-colors duration-200 group-focus-within:text-brand"

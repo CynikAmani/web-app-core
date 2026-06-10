@@ -1,0 +1,43 @@
+CONTEXT PRIMER — XanderCreditors Web App (UI Modules Work)
+
+We're about to build UI modules for this Next.js (App Router) + TypeScript + Tailwind project. Before any coding, familiarize yourself with the existing architecture below. Reuse what exists — do not reinvent primitives, utils, or patterns.
+
+Architecture overview
+
+@src/app/ — Next.js App Router pages. Public landing at src/app/page.tsx, auth pages under src/app/auth/, authenticated app under src/app/app/ (has its own layout.tsx, dashboard at src/app/app/dashboard/).
+@src/core/ — framework-level concerns (auth, http, theme).
+@src/features/ — feature modules, each with hooks/, services/, types/, components/ and a barrel index.ts (see src/features/lookups/ and src/features/dashboard-overview/ as reference patterns).
+@src/shared/ — shared UI, config, hooks, utils.
+UI primitives & styling
+
+@src/shared/components/ui/ — existing primitives: button.tsx, action-button.tsx, card.tsx, input.tsx, input-group.tsx, table.tsx, tabs.tsx, dialog.tsx, dropdown-menu.tsx, badge.tsx, checkbox.tsx, command.tsx, popover.tsx, tooltip.tsx, scroll-area.tsx, separator.tsx, label.tsx, textarea.tsx. Always use these before creating new ones.
+@src/shared/config/uiClasses.ts — centralized Tailwind class tokens; use these for consistent styling.
+@src/shared/utils/cn.ts — cn() class merge helper.
+@src/core/theme/ThemeProvider.tsx — dark mode is supported; all UI must include dark: variants.
+Toasts: Sonner <Toaster /> is already mounted in src/app/layout.tsx (bottom-right, richColors, custom premium toastOptions). Just import { toast } from "sonner" and use it.
+Layout & navigation
+
+@src/shared/components/layout/ — app shell pieces: app-layout/, sidebar/, top-bar/, navigation/, footer/, landing/ (barrel at index.ts).
+@src/shared/config/navigation.config.ts — sidebar/nav items config (role-aware); new modules must register their nav entries here.
+@src/shared/hooks/useAppNavigation.ts and @src/shared/utils/navigateTo.ts — navigation helpers.
+Auth, RBAC & guards
+
+Barrel: @src/core/auth/index.ts — import everything auth-related from @/core/auth.
+PermissionGuard (src/core/auth/components/PermissionGuard.tsx) and AuthGuard (src/core/auth/guards/AuthGuard.tsx) — wrap permission/auth-gated UI.
+useRBAC hook + RBACService — permission checks; action-button.tsx already integrates permission awareness.
+Roles/permissions config: @src/core/auth/permissions/roles.config.ts, permissions.config.ts, permissions.types.ts.
+Session/user: useAuthSession, useAuthUser, useAuthStore (Zustand store in src/core/auth/store/auth.store.ts).
+HTTP layer
+
+@src/core/http/axios-instance.ts — configured axios instance (auth headers, refresh, interceptors). All API calls go through it.
+@src/core/http/utils/execute-request.ts — request wrapper; errors/api.error.ts, utils/parse-backend-error.ts, utils/format-backend-message.ts — standardized error handling. Follow the service-class pattern in src/core/auth/services/ and src/features/lookups/services/.
+Env config in .env.local (API base URL).
+Shared utils
+
+@src/shared/utils/ — format/ (currency, date, number), string/, validation/, config/locale.config.util.ts; barrel at index.ts.
+Conventions to follow
+
+New UI modules go in src/features/<module-name>/ with components/, hooks/, services/, types/ and a barrel index.ts; pages in src/app/app/<route>/ stay thin and compose feature components.
+TypeScript strict, no any; types in dedicated *.types.ts files.
+This project's Next.js version may differ from your training data — read the relevant guide in node_modules/next/dist/docs/ before writing Next-specific code.
+Read whichever of these files you need before coding. Respond with "GOT IT" and nothing else — the actual task-specific prompt will follow in the next message.

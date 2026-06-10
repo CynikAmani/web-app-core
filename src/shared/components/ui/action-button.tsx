@@ -8,6 +8,7 @@ import {
   type ButtonSize,
   type ButtonVariant,
 } from "@/shared/config/uiClasses";
+import { cn } from "@/shared/utils/cn";
 
 interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Explicit application permission required to render this button */
@@ -31,7 +32,8 @@ export function ActionButton({
 
   if (!hasPermission(permission)) return null;
 
-  const computedClasses = ui.compose.button(variant, size, className);
+  // Merge via cn so caller overrides win over variant token classes.
+  const computedClasses = cn(ui.compose.button(variant, size), className);
 
   return (
     <button className={computedClasses} disabled={disabled} {...props}>

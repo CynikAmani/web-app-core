@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Lock, User } from "lucide-react";
 import { Label } from "@/shared/components/ui/label";
 import { ui } from "@/shared/config/uiClasses";
@@ -13,6 +14,10 @@ import {
 } from "@/core/auth/components/auth-form.styles";
 import { PasswordInput } from "@/core/auth/components/PasswordInput";
 import { PASSWORD_RESET_PATH } from "@/core/auth/config/auth.routes";
+import {
+  ContinueWithGoogleButton,
+  OAUTH_FAILED_ERROR,
+} from "@/core/auth/google";
 import { useSignInForm } from "@/core/auth/hooks/useSignInForm";
 
 interface SignInFormProps {
@@ -20,6 +25,7 @@ interface SignInFormProps {
 }
 
 export function SignInForm({ onSwitchToSignUp }: SignInFormProps) {
+  const searchParams = useSearchParams();
   const {
     identity,
     setIdentity,
@@ -29,6 +35,13 @@ export function SignInForm({ onSwitchToSignUp }: SignInFormProps) {
     isPending,
     error,
   } = useSignInForm();
+
+  const oauthError =
+    searchParams.get("error") === OAUTH_FAILED_ERROR
+      ? "Google sign-in failed. Please try again or use your credentials."
+      : null;
+
+  const alertMessage = error ?? oauthError;
 
   return (
     <div className="w-full animate-in fade-in slide-in-from-bottom-3 duration-500">
@@ -51,12 +64,12 @@ export function SignInForm({ onSwitchToSignUp }: SignInFormProps) {
             </header>
 
             <form onSubmit={onSubmit} className="space-y-6">
-              {error && (
+              {alertMessage && (
                 <div
                   className="rounded-lg border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"
                   role="alert"
                 >
-                  {error}
+                  {alertMessage}
                 </div>
               )}
 
@@ -121,6 +134,27 @@ export function SignInForm({ onSwitchToSignUp }: SignInFormProps) {
               >
                 {isPending ? "Signing in..." : "Sign In"}
               </button>
+
+              <div className="relative py-1">
+                <div
+                  className="absolute inset-0 flex items-center"
+                  aria-hidden
+                >
+                  <div className="w-full border-t border-border/60" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span
+                    className={cn(
+                      "bg-card/90 px-3 text-xs font-medium uppercase tracking-[0.16em]",
+                      ui.typography.text.secondary,
+                    )}
+                  >
+                    or
+                  </span>
+                </div>
+              </div>
+
+              <ContinueWithGoogleButton disabled={isPending} />
 
               <p
                 className={cn(

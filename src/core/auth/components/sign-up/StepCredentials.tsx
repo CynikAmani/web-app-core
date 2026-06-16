@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 import { PasswordInput } from "@/core/auth/components/PasswordInput";
-import { PasswordStrengthBar } from "@/core/auth/components/PasswordStrengthBar";
+import { PasswordStrengthPanel } from "@/core/auth/components/PasswordStrengthPanel";
 import { authPasswordInputClass } from "@/core/auth/components/auth-form.styles";
 import { EmailAsUsernameToggle } from "./EmailAsUsernameToggle";
 import { SignUpField } from "./SignUpField";
@@ -43,10 +43,10 @@ export function StepCredentials({
       <SignUpField
         label="Password"
         htmlFor="password"
-        footer={
+        leading={
           showPasswordFeedback ? (
             <div className="space-y-3">
-              <PasswordStrengthBar password={form.password} />
+              <PasswordStrengthPanel password={form.password} />
               {!isPasswordValid ? (
                 <p
                   className={cn(

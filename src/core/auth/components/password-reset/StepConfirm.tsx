@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, KeyRound, Loader2, Lock, X } from "lucide-react";
+import { KeyRound, Loader2, Lock } from "lucide-react";
 import { Label } from "@/shared/components/ui/label";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
@@ -10,7 +10,8 @@ import {
   authPrimaryButtonLgClass,
 } from "@/core/auth/components/auth-form.styles";
 import { PasswordInput } from "@/core/auth/components/PasswordInput";
-import { PasswordStrengthBar } from "@/core/auth/components/PasswordStrengthBar";
+import { PasswordMatchHint } from "@/core/auth/components/PasswordMatchHint";
+import { PasswordStrengthPanel } from "@/core/auth/components/PasswordStrengthPanel";
 import { usePasswordValidation } from "@/core/auth/hooks/usePasswordValidation";
 import type { PasswordResetWizardApi } from "@/core/auth/hooks/usePasswordResetWizard";
 
@@ -24,7 +25,8 @@ export function StepConfirm({ wizard }: StepConfirmProps) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const { isValid } = usePasswordValidation(newPassword);
+  const passwordValidation = usePasswordValidation(newPassword);
+  const { isValid } = passwordValidation;
   const isMatch = confirmPassword.length > 0 && newPassword === confirmPassword;
   const showMismatch = confirmPassword.length > 0 && !isMatch;
   const canSubmit = isValid && isMatch && !isPending;
@@ -48,6 +50,13 @@ export function StepConfirm({ wizard }: StepConfirmProps) {
 
       <div className="space-y-4">
         <div className="space-y-1.5">
+          {newPassword.length > 0 ? (
+            <PasswordStrengthPanel
+              password={newPassword}
+              validation={passwordValidation}
+            />
+          ) : null}
+
           <Label
             htmlFor="reset-new-password"
             className="text-[0.8125rem] font-medium"
@@ -69,10 +78,14 @@ export function StepConfirm({ wizard }: StepConfirmProps) {
               disabled={isPending}
             />
           </div>
-          <PasswordStrengthBar password={newPassword} className="pt-2" />
         </div>
 
         <div className="space-y-1.5">
+          <PasswordMatchHint
+            password={newPassword}
+            confirmPassword={confirmPassword}
+          />
+
           <Label
             htmlFor="reset-confirm-password"
             className="text-[0.8125rem] font-medium"
@@ -94,23 +107,6 @@ export function StepConfirm({ wizard }: StepConfirmProps) {
               disabled={isPending}
             />
           </div>
-
-          {confirmPassword.length > 0 && (
-            <p
-              className={cn(
-                "flex items-center gap-1.5 pt-1 text-xs font-medium transition-colors duration-200",
-                isMatch ? "text-emerald-600 dark:text-emerald-400" : "text-destructive",
-              )}
-              aria-live="polite"
-            >
-              {isMatch ? (
-                <Check className="size-3.5" strokeWidth={3} aria-hidden />
-              ) : (
-                <X className="size-3.5" strokeWidth={3} aria-hidden />
-              )}
-              {isMatch ? "Passwords match" : "Passwords do not match"}
-            </p>
-          )}
         </div>
       </div>
 

@@ -3,6 +3,9 @@
 import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { LayoutGroup } from "framer-motion";
+import { useRBAC } from "@/core/auth";
+import { PERMISSIONS } from "@/core/auth/permissions/permissions.config";
+import { useNotificationsStore } from "@/features/notifications/store/notifications.store";
 import { useAppNavigation } from "@/shared/hooks/useAppNavigation";
 import {
   groupNavItems,
@@ -17,6 +20,9 @@ import { SidebarProfileDock } from "./SidebarProfileDock";
 export function Sidebar() {
   const pathname = usePathname();
   const navItems = useAppNavigation();
+  const { hasPermission } = useRBAC();
+  const unseenCount = useNotificationsStore((state) => state.unseen.length);
+  const canReadNotifications = hasPermission(PERMISSIONS.NOTIFICATIONS.READ);
 
   const navGroups = useMemo(() => groupNavItems(navItems), [navItems]);
 
@@ -47,6 +53,11 @@ export function Sidebar() {
                     key={item.href}
                     item={item}
                     isActive={isRouteActive(pathname, item.href)}
+                    badgeCount={
+                      item.href === "/app/notifications" && canReadNotifications
+                        ? unseenCount
+                        : undefined
+                    }
                   />
                 ))}
               </ul>

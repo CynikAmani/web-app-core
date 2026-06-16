@@ -12,8 +12,8 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import {
   formatRoleLabel,
-  getInitials,
 } from "@/shared/components/layout/utils/user-display.utils";
+import { UserNavAvatar } from "@/shared/components/layout/utils/UserNavAvatar";
 import { cn } from "@/shared/utils/cn";
 
 export function SidebarProfileDock() {
@@ -35,10 +35,11 @@ export function SidebarProfileDock() {
               "focus-visible:ring-2 focus-visible:ring-brand/30",
             )}
           >
-            <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full border border-brand/20 bg-brand/[0.06] text-xs font-semibold text-brand shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
-              {getInitials(displayName)}
-              <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-background bg-emerald-500" />
-            </span>
+            <UserNavAvatar
+              className="size-9 border border-brand/20 bg-brand/[0.06] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+              fallbackTextClassName="text-xs font-semibold text-brand"
+              statusDotClassName="size-2.5 border-2 border-background bg-emerald-500"
+            />
 
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium leading-tight text-foreground">

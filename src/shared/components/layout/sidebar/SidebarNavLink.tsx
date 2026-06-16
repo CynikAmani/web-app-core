@@ -9,9 +9,14 @@ import { cn } from "@/shared/utils/cn";
 interface SidebarNavLinkProps {
   item: NavItem;
   isActive: boolean;
+  badgeCount?: number;
 }
 
-export function SidebarNavLink({ item, isActive }: SidebarNavLinkProps) {
+export function SidebarNavLink({
+  item,
+  isActive,
+  badgeCount,
+}: SidebarNavLinkProps) {
   const Icon = item.icon;
   const showUtilityHint = Boolean(item.shortcut || item.statusBadge);
 
@@ -115,6 +120,19 @@ export function SidebarNavLink({ item, isActive }: SidebarNavLinkProps) {
             )}
           </span>
         )}
+
+        {badgeCount != null && badgeCount > 0 ? (
+          <span
+            className={cn(
+              "relative ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5",
+              "bg-violet-500 text-[10px] font-bold tabular-nums text-white",
+              "shadow-[0_0_12px_rgba(139,92,246,0.45)] dark:bg-violet-500",
+              showUtilityHint && "group-hover:opacity-100",
+            )}
+          >
+            {badgeCount > 9 ? "9+" : badgeCount}
+          </span>
+        ) : null}
       </Link>
     </li>
   );

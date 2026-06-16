@@ -2,7 +2,14 @@ export interface AuthUser {
   userId: string;
   fullname: string;
   email: string | null;
+  avatarUrl: string | null;
+  nationalId?: string | null;
+  phone?: string | null;
+  genderId?: number | null;
+  districtId?: number | null;
   isBlocked: boolean | null;
+  /** Set by backend when mandatory baseline registration is unfinished. */
+  isNewUser?: boolean;
   roles: string[];
   permissions: string[];
 }

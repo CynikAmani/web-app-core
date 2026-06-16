@@ -5,10 +5,31 @@ export { SignInForm } from "./components/SignInForm";
 export { SignUpForm } from "./components/SignUpForm";
 export { AuthStoreHydrator } from "./components/AuthStoreHydrator";
 export { AuthGuard } from "./guards/AuthGuard";
+export { AccountSetupGuard } from "./guards/AccountSetupGuard";
 export { AuthSessionFallback } from "./guards/AuthSessionFallback";
 export { PermissionGuard } from "./components/PermissionGuard";
 export { UnauthorizedView } from "./components/UnauthorizedView";
 export { PasswordResetWizard } from "./components/password-reset/PasswordResetWizard";
+export { AccountAccessPasswordForm } from "./components/account-access/AccountAccessPasswordForm";
+export {
+  GoogleCallbackHandler,
+  ContinueWithGoogleButton,
+  googleOAuthService,
+  useGoogleOAuthCallback,
+  AccountSetupShell,
+  AccountSetupWizard,
+  useAccountSetupWizard,
+  AUTH_CALLBACK_PATH,
+  AUTH_LOGIN_PATH,
+  OAUTH_ACCOUNT_SETUP_PATH,
+  buildGoogleOAuthStartUrl,
+  authLoginHref,
+  isOAuthProfileIncomplete,
+} from "./google";
+export {
+  isProfileIncomplete,
+  OAUTH_PENDING_NATIONAL_ID,
+} from "./utils/profile-completion.util";
 
 // Hooks
 export { useAuthMutation } from "./hooks/useAuthMutation";
@@ -37,10 +58,12 @@ export type { AuthState } from "./store/auth.store";
 // Hooks (password reset)
 export { usePasswordResetWizard } from "./hooks/usePasswordResetWizard";
 export type { PasswordResetWizardApi } from "./hooks/usePasswordResetWizard";
+export { useAccountAccessPasswordForm } from "./hooks/useAccountAccessPasswordForm";
 
 // Services
 export { authService } from "./services/auth.service";
 export { passwordResetService } from "./services/password-reset.service";
+export { accountAccessService } from "./services/account-access.service";
 export { RBACService } from "./services/rbac.service";
 export { AuthUserService } from "./services/authUser.service";
 
@@ -64,3 +87,8 @@ export type {
   PasswordResetStep,
 } from "./types/password-reset.types";
 export { PASSWORD_RESET_PIN_LENGTH } from "./types/password-reset.types";
+export type {
+  AccountAccessFlow,
+  SetAccountAccessPasswordPayload,
+  SetAccountAccessPasswordResponse,
+} from "./types/account-access.types";

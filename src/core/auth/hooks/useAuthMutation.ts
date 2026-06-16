@@ -2,7 +2,9 @@
 
 import { useCallback, useState } from "react";
 import { ApiError } from "@/core/http";
+import { navigateTo } from "@/shared/utils/navigateTo";
 import { authService } from "@/core/auth/services/auth.service";
+import { HOME_PATH } from "@/core/auth/config/auth.routes";
 import { useAuthStore } from "@/core/auth/store/auth.store";
 import { useAuthSession } from "@/core/auth/hooks/useAuthSession";
 import type {
@@ -62,10 +64,10 @@ export function useAuthMutation() {
     } catch (err) {
       const message = toErrorMessage(err, "Failed to sign out");
       setError(message);
-      throw err;
     } finally {
       useAuthStore.getState().clearAuth();
       setIsPending(false);
+      navigateTo(HOME_PATH);
     }
   }, []);
 

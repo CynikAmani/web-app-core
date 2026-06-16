@@ -1,9 +1,19 @@
+import Link from "next/link";
 import { AuthBrandMark } from "@/core/auth/components/AuthBrandMark";
 import { cn } from "@/shared/utils/cn";
 
+const DASHBOARD_HOME = "/app/dashboard";
+
 export function SidebarBrandLockup() {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2 overflow-visible">
+    <Link
+      href={DASHBOARD_HOME}
+      className={cn(
+        "flex min-w-0 flex-1 items-center gap-2 overflow-visible rounded-md outline-none",
+        "transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand/30",
+      )}
+      aria-label="Dashboard home"
+    >
       <AuthBrandMark size="shell" />
 
       <div className="relative min-w-0 pl-2.5">
@@ -27,6 +37,6 @@ export function SidebarBrandLockup() {
           </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

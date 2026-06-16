@@ -7,6 +7,7 @@ import { useAuthStore } from "@/core/auth/store/auth.store";
 import type { TokenPair } from "@/core/auth/types/auth.types";
 import { parseBackendError } from "@/core/http/utils/parse-backend-error";
 import { navigateTo } from "@/shared/utils/navigateTo";
+import { unauthorizedHref } from "@/core/auth/config/auth.routes";
 
 export type { BackendErrorResponse } from "@/core/http/types/backend-error.types";
 export { ApiError } from "@/core/http/errors/api.error";
@@ -23,11 +24,12 @@ function requireApiBaseUrl(): string {
 
 const API_BASE_URL = requireApiBaseUrl();
 
-const SESSION_EXPIRED_REDIRECT = "/auth/unauthorized";
+const SESSION_EXPIRED_REDIRECT = unauthorizedHref("session_expired");
 const SESSION_EXPIRY_DEBOUNCE_MS = 1_000;
 
 const LOGIN_PATH = "/auth/login";
 const REFRESH_PATH = "/auth/refresh";
+const SESSION_PATH = "/auth/session";
 
 const DEFAULT_HEADERS = {
   "Content-Type": "application/json",
@@ -59,8 +61,16 @@ function isRefreshRequest(config?: InternalAxiosRequestConfig): boolean {
   return requestPath(config) === REFRESH_PATH;
 }
 
+function isSessionRequest(config?: InternalAxiosRequestConfig): boolean {
+  return requestPath(config) === SESSION_PATH;
+}
+
 function isAuthBypassRequest(config?: InternalAxiosRequestConfig): boolean {
-  return isLoginRequest(config) || isRefreshRequest(config);
+  return (
+    isLoginRequest(config) ||
+    isRefreshRequest(config) ||
+    isSessionRequest(config)
+  );
 }
 
 function isUnauthorized(error: AxiosError): boolean {
@@ -144,11 +154,13 @@ async function refreshAccessToken(): Promise<string> {
 const refreshClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: { ...DEFAULT_HEADERS },
+  withCredentials: true,
 });
 
 const api: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: { ...DEFAULT_HEADERS },
+  withCredentials: true,
 });
 
 api.interceptors.request.use(

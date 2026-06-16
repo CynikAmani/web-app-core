@@ -1,8 +1,9 @@
 "use client";
 
-import { Bell, Moon, Sun } from "lucide-react";
-import { AuthBrandMark } from "@/core/auth/components/AuthBrandMark";
+import { Moon, Sun } from "lucide-react";
+import { NotificationBell } from "@/features/notifications";
 import { useTheme } from "@/core/theme/ThemeProvider";
+import { SidebarBrandLockup } from "@/shared/components/layout/sidebar/SidebarBrandLockup";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 import { HudNode } from "./HudNode";
@@ -24,18 +25,14 @@ export function TopBar() {
           "relative gap-2 overflow-visible px-3 sm:gap-3 sm:px-5 lg:px-6",
         )}
       >
-        <div className="flex min-w-0 flex-1 items-center lg:hidden">
-          <div className="flex items-center overflow-visible">
-            <AuthBrandMark size="shell" />
-          </div>
+        <div className="flex min-w-0 flex-1 items-center overflow-visible lg:hidden">
+          <SidebarBrandLockup />
         </div>
 
         <div className="hidden min-w-0 flex-1 lg:block" aria-hidden />
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <HudNode label="Notifications — coming soon" badge pending>
-            <Bell className="size-[17px] text-muted-foreground" aria-hidden />
-          </HudNode>
+          <NotificationBell />
 
           <HudNode
             label={

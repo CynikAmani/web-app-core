@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { AuthUser, LoginResponse, TokenPair } from "@/core/auth/types/auth.types";
+import {
+  buildAuthUserFromLogin,
+} from "@/core/auth/utils/profile-completion.util";
 
 export interface AuthState {
   user: AuthUser | null;
@@ -11,6 +14,7 @@ export interface AuthState {
   isLoading: boolean;
   setAuth: (data: LoginResponse) => void;
   setTokens: (tokens: TokenPair) => void;
+  updateUser: (patch: Partial<AuthUser>) => void;
   clearAuth: () => void;
 }
 
@@ -24,20 +28,19 @@ export const useAuthStore = create<AuthState>()(
       isLoading: false,
       setAuth: (data) =>
         set({
-          user: {
-            userId: data.user.userId,
-            fullname: data.user.fullname,
-            email: data.user.email,
-            isBlocked: data.user.isBlocked,
-            roles: data.user.roles || [],
-            permissions: data.user.permissions || [],
-          },
+          user: buildAuthUserFromLogin(data.user),
           accessToken: data.accessToken,
           refreshToken: data.refreshToken,
           isLoading: false,
         }),
       setTokens: ({ accessToken, refreshToken }) =>
         set({ accessToken, refreshToken }),
+      updateUser: (patch) =>
+        set((state) =>
+          state.user
+            ? { user: { ...state.user, ...patch } }
+            : state,
+        ),
       clearAuth: () =>
         set({
           user: null,

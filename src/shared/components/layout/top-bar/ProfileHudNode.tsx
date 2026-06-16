@@ -1,11 +1,10 @@
 "use client";
 
-import { UserRound } from "lucide-react";
 import { useAuthUser } from "@/core/auth/hooks/useAuthUser";
 import {
   formatRoleLabel,
-  getInitials,
 } from "@/shared/components/layout/utils/user-display.utils";
+import { UserNavAvatar } from "@/shared/components/layout/utils/UserNavAvatar";
 import { cn } from "@/shared/utils/cn";
 
 export function ProfileHudNode() {
@@ -31,14 +30,11 @@ export function ProfileHudNode() {
         className="pointer-events-none absolute inset-y-1 left-0 w-px bg-gradient-to-b from-transparent via-violet-400/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
 
-      <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/10 bg-foreground/[0.04] text-[10px] font-semibold text-foreground sm:size-8 sm:text-[11px]">
-        {user ? (
-          getInitials(displayName)
-        ) : (
-          <UserRound className="size-3.5 text-muted-foreground" aria-hidden />
-        )}
-        <span className="absolute -bottom-0.5 -right-0.5 size-2 rounded-full border border-background bg-violet-400/90" />
-      </span>
+      <UserNavAvatar
+        className="size-7 border border-foreground/10 bg-foreground/[0.04] sm:size-8"
+        fallbackTextClassName="text-[10px] font-semibold sm:text-[11px]"
+        statusDotClassName="size-2 bg-violet-400/90"
+      />
 
       <span className="hidden min-w-0 flex-1 text-left md:block">
         <span className="block truncate text-xs font-medium leading-tight text-foreground">

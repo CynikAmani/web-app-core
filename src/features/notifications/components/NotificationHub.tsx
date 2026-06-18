@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { BellRing, Loader2, RotateCw } from "lucide-react";
-import { PermissionGuard, UnauthorizedView } from "@/core/auth";
+import { PermissionGuard } from "@/core/auth";
 import { PERMISSIONS } from "@/core/auth/permissions/permissions.config";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -121,11 +121,8 @@ export function NotificationHub() {
   return (
     <PermissionGuard
       permission={PERMISSIONS.NOTIFICATIONS.READ}
-      fallback={
-        <div className={`${ui.layout.flex.center} min-h-[60vh]`}>
-          <UnauthorizedView />
-        </div>
-      }
+      showAccessFallback
+      featureLabel="Notifications"
     >
       <div className="flex flex-col gap-5 px-4 py-4 sm:p-0">
         <header className="flex flex-col gap-1">

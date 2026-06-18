@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Plus } from "lucide-react";
-import { PermissionGuard, UnauthorizedView } from "@/core/auth";
+import { PermissionGuard } from "@/core/auth";
 import { PERMISSIONS } from "@/core/auth/permissions/permissions.config";
 import { ActionButton } from "@/shared/components/ui/action-button";
 import { ui } from "@/shared/config/uiClasses";
@@ -80,10 +80,10 @@ export function ManagedUsersView() {
   }, []);
 
   const handleToggleBlock = useCallback(
-    async (userId: string): Promise<boolean> => {
+    async (userId: string, isBlocked: boolean): Promise<boolean> => {
       setPendingRowUserId(userId);
       try {
-        const updated = await toggleBlock(userId);
+        const updated = await toggleBlock(userId, isBlocked);
         if (!updated) return false;
 
         patchListItem(userId, {
@@ -189,11 +189,8 @@ export function ManagedUsersView() {
   return (
     <PermissionGuard
       permission={PERMISSIONS.USERS.READ}
-      fallback={
-        <div className={`${ui.layout.flex.center} min-h-[60vh]`}>
-          <UnauthorizedView />
-        </div>
-      }
+      showAccessFallback
+      featureLabel="User Management"
     >
       <div className="flex flex-col gap-5 px-4 py-4 sm:p-0">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -252,9 +249,7 @@ export function ManagedUsersView() {
           selectedUserId={selectedUserId}
           pendingUserId={pendingRowUserId}
           onManageUser={openDetail}
-          onToggleBlock={async (userId) => {
-            await handleToggleBlock(userId);
-          }}
+          onToggleBlock={handleToggleBlock}
           onSoftDelete={async (userId) => {
             await handleSoftDelete(userId);
           }}

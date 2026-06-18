@@ -12,6 +12,11 @@ import { PhonePrefixInput } from "@/core/auth/components/PhonePrefixInput";
 import { formatPhoneWithPrefix } from "@/core/auth/utils/phone.util";
 import { useLookups } from "@/features/lookups/hooks/useLookups";
 import { GenderSelector } from "@/features/users/components/gender-selector";
+import {
+  profileFieldClass,
+  profileLabelClass,
+  profileSelectClass,
+} from "@/features/users/components/profile-form.styles";
 import { RoleAssignmentPicker } from "@/features/users/managed-user/components/RoleAssignmentPicker";
 import type { RoleSummary } from "@/features/role-management/types";
 import type {
@@ -27,16 +32,6 @@ interface CreateManagedUserDrawerProps {
   onCreate: (dto: CreateManagedUserDto) => Promise<ManagedUserListItem>;
   onCreated: (user: ManagedUserListItem) => void;
 }
-
-const fieldClass = cn(
-  ui.compose.input(),
-  "h-10 bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50",
-);
-
-const selectClass = cn(
-  fieldClass,
-  "appearance-none bg-secondary text-foreground dark:bg-input/30",
-);
 
 export function CreateManagedUserDrawer({
   open,
@@ -147,7 +142,7 @@ export function CreateManagedUserDrawer({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cn(
-            "fixed inset-y-0 right-0 z-50 flex w-full max-w-[28rem] flex-col outline-none",
+            "fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col outline-none",
             "border-l border-white/20 bg-background/85 backdrop-blur-2xl",
             "shadow-[-24px_0_80px_-20px_rgba(0,0,0,0.25)]",
             "dark:border-white/10 dark:bg-zinc-950/90",
@@ -193,7 +188,7 @@ export function CreateManagedUserDrawer({
           >
             <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
               <div className={ui.layout.stack.sm}>
-                <Label htmlFor={userIdFieldId}>Username</Label>
+                <Label htmlFor={userIdFieldId} className={profileLabelClass}>Username</Label>
                 <Input
                   id={userIdFieldId}
                   value={userId}
@@ -202,7 +197,7 @@ export function CreateManagedUserDrawer({
                   required
                   maxLength={100}
                   disabled={isCreating}
-                  className={fieldClass}
+                  className={profileFieldClass}
                   autoComplete="off"
                 />
                 <p className="text-[11px] text-muted-foreground">
@@ -211,7 +206,7 @@ export function CreateManagedUserDrawer({
               </div>
 
               <div className={ui.layout.stack.sm}>
-                <Label htmlFor={fullnameId}>Full name</Label>
+                <Label htmlFor={fullnameId} className={profileLabelClass}>Full name</Label>
                 <Input
                   id={fullnameId}
                   value={fullname}
@@ -219,12 +214,12 @@ export function CreateManagedUserDrawer({
                   placeholder="Jane Doe"
                   required
                   disabled={isCreating}
-                  className={fieldClass}
+                  className={profileFieldClass}
                 />
               </div>
 
               <div className={ui.layout.stack.sm}>
-                <Label htmlFor={emailId}>Email</Label>
+                <Label htmlFor={emailId} className={profileLabelClass}>Email</Label>
                 <Input
                   id={emailId}
                   type="email"
@@ -233,7 +228,7 @@ export function CreateManagedUserDrawer({
                   placeholder="jane@example.com"
                   maxLength={100}
                   disabled={isCreating}
-                  className={fieldClass}
+                  className={profileFieldClass}
                 />
                 <p className="text-[11px] text-muted-foreground">
                   Optional. Used for notifications and account recovery.
@@ -241,7 +236,7 @@ export function CreateManagedUserDrawer({
               </div>
 
               <div className={ui.layout.stack.sm}>
-                <Label htmlFor={nationalIdFieldId}>National ID</Label>
+                <Label htmlFor={nationalIdFieldId} className={profileLabelClass}>National ID</Label>
                 <Input
                   id={nationalIdFieldId}
                   value={nationalId}
@@ -252,13 +247,13 @@ export function CreateManagedUserDrawer({
                   required
                   maxLength={255}
                   disabled={isCreating}
-                  className={fieldClass}
+                  className={profileFieldClass}
                   autoComplete="off"
                 />
               </div>
 
               <div className={ui.layout.stack.sm}>
-                <Label htmlFor={phoneId}>Phone</Label>
+                <Label htmlFor={phoneId} className={profileLabelClass}>Phone number</Label>
                 <PhonePrefixInput
                   id={phoneId}
                   value={phone}
@@ -277,7 +272,7 @@ export function CreateManagedUserDrawer({
               </div>
 
               <div className={ui.layout.stack.sm}>
-                <Label>Gender</Label>
+                <Label className={profileLabelClass}>Gender</Label>
                 <GenderSelector
                   genders={genders}
                   value={genderId}
@@ -290,15 +285,17 @@ export function CreateManagedUserDrawer({
               </div>
 
               <div className={ui.layout.stack.sm}>
-                <Label htmlFor={districtId}>District</Label>
+                <Label htmlFor={districtId} className={profileLabelClass}>District</Label>
                 <select
                   id={districtId}
                   value={district}
                   onChange={(event) => setDistrict(event.target.value)}
                   disabled={isCreating || lookupsLoading}
-                  className={selectClass}
+                  className={profileSelectClass}
                 >
-                  <option value="">Select district (optional)</option>
+                  <option value="">
+                    {lookupsLoading ? "Loading…" : "Select district (optional)"}
+                  </option>
                   {districts.map((item) => (
                     <option key={item.id} value={String(item.id)}>
                       {item.districtName}

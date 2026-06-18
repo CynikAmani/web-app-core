@@ -237,4 +237,22 @@
       opacity: 0.9;
     }
   }
+
+  .oauth-auth-pulse-bar-fill {
+    animation: oauth-auth-pulse-bar 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes oauth-auth-pulse-bar {
+    0% {
+      transform: translateX(-110%) scaleX(0.55);
+      opacity: 0.45;
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(220%) scaleX(0.85);
+      opacity: 0.45;
+    }
+  }
 }

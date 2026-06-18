@@ -27,7 +27,7 @@ interface ManagedUsersTableProps {
   selectedUserId: string | null;
   pendingUserId: string | null;
   onManageUser: (userId: string) => void;
-  onToggleBlock: (userId: string) => Promise<void>;
+  onToggleBlock: (userId: string, isBlocked: boolean) => Promise<boolean | void>;
   onSoftDelete: (userId: string) => Promise<void>;
   onRestore: (userId: string) => Promise<void>;
   onPreviousPage: () => void;

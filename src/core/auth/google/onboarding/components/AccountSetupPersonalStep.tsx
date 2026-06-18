@@ -1,25 +1,22 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { ui } from "@/shared/config/uiClasses";
-import { cn } from "@/shared/utils/cn";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+import { authPrimaryButtonLgClass } from "@/core/auth/components/auth-form.styles";
 import { PhonePrefixInput } from "@/core/auth/components/PhonePrefixInput";
-import { GenderSelector } from "@/features/users";
-import { useLookups } from "@/features/lookups/hooks/useLookups";
 import { AccountSetupIdentityCard } from "@/core/auth/google/onboarding/components/AccountSetupIdentityCard";
 import type { AccountSetupPersonalDraft } from "@/core/auth/google/onboarding/types/account-setup.types";
+import {
+  profileFieldClass,
+  profileLabelClass,
+  profileSelectClass,
+} from "@/features/users/components/profile-form.styles";
+import { GenderSelector } from "@/features/users";
+import { useLookups } from "@/features/lookups/hooks/useLookups";
 import type { MeProfile } from "@/features/users/me/types/me.types";
-
-const fieldClass = cn(
-  ui.compose.input(),
-  "h-11 border-slate-700/80 bg-slate-900/60 text-slate-100 placeholder:text-slate-500",
-);
-const selectClass = cn(
-  fieldClass,
-  "appearance-none",
-);
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import { ui } from "@/shared/config/uiClasses";
+import { cn } from "@/shared/utils/cn";
 
 interface AccountSetupPersonalStepProps {
   profile: MeProfile;
@@ -40,7 +37,7 @@ export function AccountSetupPersonalStep({
 
   return (
     <form
-      className="space-y-6"
+      className={ui.layout.stack.lg}
       onSubmit={(event) => {
         event.preventDefault();
         onContinue();
@@ -48,18 +45,16 @@ export function AccountSetupPersonalStep({
     >
       <AccountSetupIdentityCard profile={profile} />
 
-      <div className="space-y-1">
-        <h2 className="text-base font-semibold text-slate-100">
-          Complete your registration
-        </h2>
-        <p className="text-sm leading-relaxed text-slate-400">
+      <div className={ui.layout.stack.sm}>
+        <h2 className={ui.typography.heading.sm}>Complete your registration</h2>
+        <p className={cn("text-sm leading-relaxed", ui.typography.text.secondary)}>
           We need a few more details to activate your customer account.
         </p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className={cn(ui.layout.stack.sm, "sm:col-span-2")}>
-          <Label htmlFor="setup-national-id" className="text-sm text-slate-400">
+          <Label htmlFor="setup-national-id" className={profileLabelClass}>
             National ID
           </Label>
           <Input
@@ -69,13 +64,13 @@ export function AccountSetupPersonalStep({
               onPatch({ nationalId: e.target.value.toUpperCase() })
             }
             disabled={isSaving}
-            className={fieldClass}
+            className={profileFieldClass}
             required
           />
         </div>
 
         <div className={cn(ui.layout.stack.sm, "sm:col-span-2")}>
-          <Label htmlFor="setup-phone" className="text-sm text-slate-400">
+          <Label htmlFor="setup-phone" className={profileLabelClass}>
             Phone number
           </Label>
           <PhonePrefixInput
@@ -86,14 +81,14 @@ export function AccountSetupPersonalStep({
             required
           />
           {draft.phone.length > 0 && draft.phone.length < 9 ? (
-            <p className="text-xs text-red-400">
+            <p className={cn("text-xs", ui.typography.text.destructive)}>
               Enter a valid 9-digit phone number.
             </p>
           ) : null}
         </div>
 
-        <div className={ui.layout.stack.sm}>
-          <Label htmlFor="setup-district" className="text-sm text-slate-400">
+        <div className={cn(ui.layout.stack.sm, "sm:col-span-2")}>
+          <Label htmlFor="setup-district" className={profileLabelClass}>
             District
           </Label>
           <select
@@ -101,18 +96,14 @@ export function AccountSetupPersonalStep({
             value={draft.districtId}
             onChange={(e) => onPatch({ districtId: e.target.value })}
             disabled={isSaving || lookupsLoading}
-            className={selectClass}
+            className={profileSelectClass}
             required
           >
-            <option value="" className="bg-slate-900 text-slate-100">
+            <option value="">
               {lookupsLoading ? "Loading…" : "Select district"}
             </option>
             {districts.map((district) => (
-              <option
-                key={district.id}
-                value={String(district.id)}
-                className="bg-slate-900 text-slate-100"
-              >
+              <option key={district.id} value={String(district.id)}>
                 {district.districtName}
               </option>
             ))}
@@ -121,7 +112,7 @@ export function AccountSetupPersonalStep({
       </div>
 
       <div className={ui.layout.stack.sm}>
-        <Label className="text-sm text-slate-400">Gender</Label>
+        <Label className={profileLabelClass}>Gender</Label>
         <GenderSelector
           genders={genders}
           value={draft.genderId}
@@ -136,10 +127,7 @@ export function AccountSetupPersonalStep({
       <button
         type="submit"
         disabled={isSaving || lookupsLoading}
-        className={cn(
-          ui.compose.button("brand", "lg"),
-          "h-11 w-full gap-2 shadow-lg shadow-brand/20",
-        )}
+        className={cn(authPrimaryButtonLgClass, "h-11 w-full gap-2")}
       >
         {isSaving ? "Saving…" : "Continue to security"}
         <ChevronRight className="size-4" aria-hidden />

@@ -14,6 +14,7 @@ export function useAuthUser() {
     () => ({
       user,
       userId: user?.userId ?? null,
+      hasPassword: user?.hasPassword ?? false,
       roles: user?.roles ?? [],
       permissions: user?.permissions ?? [],
     }),

@@ -24,12 +24,9 @@ export interface UpdateProfileDto {
 }
 
 export interface ChangePasswordDto {
-  currentPassword: string;
   newPassword: string;
-}
-
-export interface SetInitialPasswordDto {
-  newPassword: string;
+  /** Required only when the account already has a password configured. */
+  currentPassword?: string;
 }
 
 export interface MessageResponse {

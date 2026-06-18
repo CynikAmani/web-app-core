@@ -1,8 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { Loader2, RotateCw, Save, X } from "lucide-react";
+import { PhonePrefixInput } from "@/core/auth/components/PhonePrefixInput";
+import {
+  formatPhoneWithPrefix,
+  parsePhoneLocalDigits,
+} from "@/core/auth/utils/phone.util";
 import { PERMISSIONS } from "@/core/auth/permissions/permissions.config";
 import { useRBAC } from "@/core/auth";
 import { Input } from "@/shared/components/ui/input";
@@ -10,7 +15,16 @@ import { Label } from "@/shared/components/ui/label";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 import { useLookups } from "@/features/lookups/hooks/useLookups";
-import { ProfileAvatarControl } from "@/features/users/components/profile-avatar-control";
+import {
+  ProfileAvatarControl,
+  ProfileIdentityCard,
+  type ProfileIdentity,
+} from "@/features/users";
+import {
+  profileFieldClass,
+  profileLabelClass,
+  profileSelectClass,
+} from "@/features/users/components/profile-form.styles";
 import { GenderSelector } from "@/features/users/components/gender-selector";
 import { ManagedUserOperationsPanel } from "@/features/users/managed-user/components/ManagedUserOperationsPanel";
 import { RoleAssignmentPicker } from "@/features/users/managed-user/components/RoleAssignmentPicker";
@@ -46,20 +60,19 @@ interface ManagedUserDetailSheetProps {
   onUploadAvatar: (userId: string, file: File) => Promise<ManagedUserDetail | null>;
   onRegenerateRecovery: (userId: string) => Promise<boolean>;
   onTerminateSessions: (userId: string) => Promise<boolean>;
-  onToggleBlock: (userId: string) => Promise<boolean>;
+  onToggleBlock: (userId: string, isBlocked: boolean) => Promise<boolean>;
   onSoftDelete: (userId: string) => Promise<boolean>;
   onRestore: (userId: string) => Promise<boolean>;
 }
 
-const fieldClass = cn(
-  ui.compose.input(),
-  "h-10 bg-background/80 text-foreground dark:bg-background/50",
-);
-
-const selectClass = cn(
-  fieldClass,
-  "appearance-none bg-secondary text-foreground dark:bg-input/30",
-);
+function toProfileIdentity(detail: ManagedUserDetail): ProfileIdentity {
+  return {
+    userId: detail.userId,
+    fullname: detail.fullname,
+    email: detail.email,
+    avatarUrl: detail.avatarUrl,
+  };
+}
 
 function SheetSection({
   title,
@@ -68,7 +81,7 @@ function SheetSection({
 }: {
   title: string;
   description?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <section className="flex flex-col gap-2 px-6 py-5">
@@ -103,7 +116,7 @@ function ReadOnlyField({ label, value }: { label: string; value: string }) {
       </p>
       <p
         className={cn(
-          "mt-1 break-words text-sm",
+          "mt-1 wrap-break-words text-sm",
           empty
             ? "italic text-muted-foreground/70"
             : "font-medium text-foreground",
@@ -154,7 +167,7 @@ export function ManagedUserDetailSheet({
 
     setFullname(detail.fullname);
     setEmail(detail.email ?? "");
-    setPhone(detail.phone ?? "");
+    setPhone(parsePhoneLocalDigits(detail.phone));
     setNationalId(detail.nationalId ?? "");
     setGenderId(detail.genderId ? String(detail.genderId) : "");
     setDistrictId(detail.districtId ? String(detail.districtId) : "");
@@ -166,7 +179,7 @@ export function ManagedUserDetailSheet({
 
     setFullname(detail.fullname);
     setEmail(detail.email ?? "");
-    setPhone(detail.phone ?? "");
+    setPhone(parsePhoneLocalDigits(detail.phone));
     setNationalId(detail.nationalId ?? "");
     setGenderId(detail.genderId ? String(detail.genderId) : "");
     setDistrictId(detail.districtId ? String(detail.districtId) : "");
@@ -195,7 +208,7 @@ export function ManagedUserDetailSheet({
     return (
       fullname.trim() !== detail.fullname ||
       email.trim() !== (detail.email ?? "") ||
-      phone.trim() !== (detail.phone ?? "") ||
+      phone.trim() !== parsePhoneLocalDigits(detail.phone) ||
       nationalId.trim() !== (detail.nationalId ?? "") ||
       (genderId ? Number(genderId) : null) !== detail.genderId ||
       (districtId ? Number(districtId) : null) !== detail.districtId ||
@@ -210,7 +223,7 @@ export function ManagedUserDetailSheet({
       await onUpdate(userId, {
         fullname: fullname.trim(),
         email: email.trim() || undefined,
-        phone: phone.trim() || undefined,
+        phone: phone.trim() ? formatPhoneWithPrefix(phone.trim()) : undefined,
         nationalId: nationalId.trim() || undefined,
         genderId: genderId ? Number(genderId) : undefined,
         districtId: districtId ? Number(districtId) : undefined,
@@ -257,7 +270,7 @@ export function ManagedUserDetailSheet({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cn(
-            "fixed inset-y-0 right-0 z-50 flex w-full max-w-[28rem] flex-col outline-none",
+            "fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col outline-none",
             "border-l border-white/20 bg-background/85 backdrop-blur-2xl",
             "shadow-[-24px_0_80px_-20px_rgba(0,0,0,0.25)]",
             "dark:border-white/10 dark:bg-zinc-950/90",
@@ -319,52 +332,51 @@ export function ManagedUserDetailSheet({
             <>
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                 <SheetSection title="Identity">
-                  <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-                    <ProfileAvatarControl
-                      fullname={detail.fullname}
-                      avatarUrl={detail.avatarUrl}
-                      avatarRevision={avatarRevision}
-                      isUploading={isUploadingAvatar}
-                      allowUpload={canUpdate}
-                      className="size-20"
-                      onUpload={async (file) => {
-                        await onUploadAvatar(userId, file);
-                      }}
-                    />
+                  <ProfileIdentityCard
+                    profile={toProfileIdentity(detail)}
+                    avatarSlot={
+                      canUpdate ? (
+                        <ProfileAvatarControl
+                          fullname={detail.fullname}
+                          avatarUrl={detail.avatarUrl}
+                          avatarRevision={avatarRevision}
+                          isUploading={isUploadingAvatar}
+                          allowUpload={canUpdate}
+                          className="size-16 shrink-0"
+                          onUpload={async (file) => {
+                            await onUploadAvatar(userId, file);
+                          }}
+                        />
+                      ) : undefined
+                    }
+                  />
 
-                    <div className="min-w-0 flex-1 text-center sm:text-left">
-                      <p className="truncate text-base font-semibold text-foreground">
-                        {detail.fullname}
-                      </p>
-                      <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                        {displayFieldValue(detail.userId)}
-                      </p>
-                      <div className="mt-3 flex justify-center sm:justify-start">
-                        <span className={getUserStatusBadgeClass(lifecycle)}>
-                          {getUserStatusLabel(lifecycle)}
-                        </span>
-                      </div>
-                    </div>
+                  <div className="mt-3 flex justify-start">
+                    <span className={getUserStatusBadgeClass(lifecycle)}>
+                      {getUserStatusLabel(lifecycle)}
+                    </span>
                   </div>
 
                   {canUpdate ? (
-                    <div className="mt-5 flex flex-col gap-4 border-t border-border/40 pt-5">
-                      <ReadOnlyField label="Username" value={detail.userId} />
-
+                    <div className="mt-5 flex flex-col gap-5 border-t border-border/40 pt-5">
                       <div className={ui.layout.stack.sm}>
-                        <Label htmlFor="managed-user-fullname">Full name</Label>
+                        <Label htmlFor="managed-user-fullname" className={profileLabelClass}>
+                          Full name
+                        </Label>
                         <Input
                           id="managed-user-fullname"
                           value={fullname}
                           onChange={(event) => setFullname(event.target.value)}
                           disabled={isUpdating}
                           placeholder="Awaiting value"
-                          className={fieldClass}
+                          className={profileFieldClass}
                         />
                       </div>
 
                       <div className={ui.layout.stack.sm}>
-                        <Label htmlFor="managed-user-email">Email</Label>
+                        <Label htmlFor="managed-user-email" className={profileLabelClass}>
+                          Email
+                        </Label>
                         <Input
                           id="managed-user-email"
                           type="email"
@@ -373,37 +385,45 @@ export function ManagedUserDetailSheet({
                           disabled={isUpdating}
                           placeholder="Not set"
                           maxLength={100}
-                          className={fieldClass}
+                          className={profileFieldClass}
                         />
                       </div>
 
                       <div className={ui.layout.stack.sm}>
-                        <Label htmlFor="managed-user-phone">Phone</Label>
-                        <Input
+                        <Label htmlFor="managed-user-phone" className={profileLabelClass}>
+                          Phone number
+                        </Label>
+                        <PhonePrefixInput
                           id="managed-user-phone"
-                          type="tel"
                           value={phone}
-                          onChange={(event) => setPhone(event.target.value)}
+                          onChange={setPhone}
                           disabled={isUpdating}
-                          placeholder="Not set"
-                          className={fieldClass}
                         />
+                        {phone.length > 0 && phone.length < 9 ? (
+                          <p className={cn("text-xs", ui.typography.text.destructive)}>
+                            Enter a valid 9-digit phone number.
+                          </p>
+                        ) : null}
                       </div>
 
                       <div className={ui.layout.stack.sm}>
-                        <Label htmlFor="managed-user-national-id">National ID</Label>
+                        <Label htmlFor="managed-user-national-id" className={profileLabelClass}>
+                          National ID
+                        </Label>
                         <Input
                           id="managed-user-national-id"
                           value={nationalId}
-                          onChange={(event) => setNationalId(event.target.value)}
+                          onChange={(event) =>
+                            setNationalId(event.target.value.toUpperCase())
+                          }
                           disabled={isUpdating}
                           placeholder="Not set"
-                          className={fieldClass}
+                          className={profileFieldClass}
                         />
                       </div>
 
                       <div className={ui.layout.stack.sm}>
-                        <Label>Gender</Label>
+                        <Label className={profileLabelClass}>Gender</Label>
                         <GenderSelector
                           genders={genders}
                           value={genderId}
@@ -416,15 +436,19 @@ export function ManagedUserDetailSheet({
                       </div>
 
                       <div className={ui.layout.stack.sm}>
-                        <Label htmlFor="managed-user-district">District</Label>
+                        <Label htmlFor="managed-user-district" className={profileLabelClass}>
+                          District
+                        </Label>
                         <select
                           id="managed-user-district"
                           value={districtId}
                           onChange={(event) => setDistrictId(event.target.value)}
                           disabled={isUpdating || lookupsLoading}
-                          className={selectClass}
+                          className={profileSelectClass}
                         >
-                          <option value="">Not set</option>
+                          <option value="">
+                            {lookupsLoading ? "Loading…" : "Select district"}
+                          </option>
                           {districts.map((district) => (
                             <option key={district.id} value={String(district.id)}>
                               {district.districtName}
@@ -435,9 +459,6 @@ export function ManagedUserDetailSheet({
                     </div>
                   ) : (
                     <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border/40 pt-5">
-                      <ReadOnlyField label="Username" value={detail.userId} />
-                      <ReadOnlyField label="Full name" value={detail.fullname} />
-                      <ReadOnlyField label="Email" value={detail.email ?? ""} />
                       <ReadOnlyField label="Phone" value={detail.phone ?? ""} />
                       <ReadOnlyField label="National ID" value={detail.nationalId ?? ""} />
                       <ReadOnlyField label="Gender" value={genderLabel} />

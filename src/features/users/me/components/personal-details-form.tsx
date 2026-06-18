@@ -1,7 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Lock, RotateCcw, Save } from "lucide-react";
+import { PhonePrefixInput } from "@/core/auth/components/PhonePrefixInput";
+import {
+  profileFieldClass,
+  profileFieldLockedClass,
+  profileLabelClass,
+  profileSelectClass,
+} from "@/features/users/components/profile-form.styles";
+import { GenderSelector } from "@/features/users";
+import { ProfileSaveDialog } from "@/features/users/me/components/dialogs/profile-save-dialog";
+import type { PersonalDetailsDraft } from "@/features/users/me/store/me.store";
+import type { MeProfile } from "@/features/users/me/types/me.types";
+import { isPersonalDraftDirty } from "@/features/users/me/utils/profile-draft.util";
+import { useLookups } from "@/features/lookups/hooks/useLookups";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 import { Badge } from "@/shared/components/ui/badge";
@@ -13,21 +26,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/shared/components/ui/tooltip";
-import { useLookups } from "@/features/lookups/hooks/useLookups";
-import { GenderSelector } from "@/features/users";
-import { ProfileSaveDialog } from "@/features/users/me/components/dialogs/profile-save-dialog";
-import type { PersonalDetailsDraft } from "@/features/users/me/store/me.store";
-import type { MeProfile } from "@/features/users/me/types/me.types";
-import { isPersonalDraftDirty } from "@/features/users/me/utils/profile-draft.util";
 
 const SYSTEM_MANAGED_HINT = "Managed by system configuration.";
-const fieldClass = cn(ui.compose.input(), "h-10");
-const fieldLockedClass = cn(fieldClass, "cursor-not-allowed opacity-60");
-const selectClass = cn(
-  fieldClass,
-  "appearance-none bg-secondary text-foreground",
-  "dark:bg-input/30 dark:text-foreground",
-);
 
 interface PersonalDetailsFormProps {
   profile: MeProfile;
@@ -64,13 +64,13 @@ function FormField({
   id: string;
   label: string;
   locked?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <div className={ui.layout.stack.sm}>
-      <Label htmlFor={id} className="text-sm text-muted-foreground">
+      <Label htmlFor={id} className={profileLabelClass}>
         {label}
-        {locked && <SystemManagedBadge />}
+        {locked ? <SystemManagedBadge /> : null}
       </Label>
       {children}
     </div>
@@ -101,37 +101,21 @@ export function PersonalDetailsForm({
           setConfirmOpen(true);
         }}
       >
-        {isSuperAdmin && (
+        {isSuperAdmin ? (
           <p className={cn("text-sm leading-relaxed", ui.typography.text.secondary)}>
             Personal details are locked for Super Admin accounts.{" "}
             {SYSTEM_MANAGED_HINT} Avatar and password can still be updated.
           </p>
-        )}
+        ) : null}
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div className={cn(ui.layout.stack.sm, "sm:col-span-2")}>
-            <Label htmlFor="me-username" className="text-sm text-muted-foreground">
-              Username
-            </Label>
-            <Input
-              id="me-username"
-              value={profile.userId}
-              readOnly
-              disabled
-              className={fieldLockedClass}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              Your primary sign-in identifier. This cannot be changed.
-            </p>
-          </div>
-
+        <div className="grid gap-5 sm:grid-cols-2">
           <FormField id="me-fullname" label="Full name" locked={fieldsLocked}>
             <Input
               id="me-fullname"
               value={draft.fullname}
               onChange={(e) => onPatch({ fullname: e.target.value })}
               disabled={fieldsLocked || isSaving}
-              className={fieldsLocked ? fieldLockedClass : fieldClass}
+              className={fieldsLocked ? profileFieldLockedClass : profileFieldClass}
               required
             />
           </FormField>
@@ -145,37 +129,58 @@ export function PersonalDetailsForm({
               onChange={(e) => onPatch({ email: e.target.value })}
               disabled={fieldsLocked || isSaving}
               placeholder="Not set"
-              className={fieldsLocked ? fieldLockedClass : fieldClass}
+              className={fieldsLocked ? profileFieldLockedClass : profileFieldClass}
             />
           </FormField>
 
-          <FormField id="me-phone" label="Phone" locked={fieldsLocked}>
-            <Input
+          <FormField id="me-phone" label="Phone number" locked={fieldsLocked}>
+            <PhonePrefixInput
               id="me-phone"
-              type="tel"
-              autoComplete="tel"
               value={draft.phone}
-              onChange={(e) => onPatch({ phone: e.target.value })}
+              onChange={(phone) => onPatch({ phone })}
               disabled={fieldsLocked || isSaving}
-              className={fieldsLocked ? fieldLockedClass : fieldClass}
             />
+            {!fieldsLocked && draft.phone.length > 0 && draft.phone.length < 9 ? (
+              <p className={cn("text-xs", ui.typography.text.destructive)}>
+                Enter a valid 9-digit phone number.
+              </p>
+            ) : null}
           </FormField>
 
           <FormField id="me-national-id" label="National ID" locked={fieldsLocked}>
             <Input
               id="me-national-id"
               value={draft.nationalId}
-              onChange={(e) => onPatch({ nationalId: e.target.value })}
+              onChange={(e) => onPatch({ nationalId: e.target.value.toUpperCase() })}
               disabled={fieldsLocked || isSaving}
-              className={fieldsLocked ? fieldLockedClass : fieldClass}
+              className={fieldsLocked ? profileFieldLockedClass : profileFieldClass}
             />
+          </FormField>
+
+          <FormField id="me-district" label="District" locked={fieldsLocked}>
+            <select
+              id="me-district"
+              value={draft.districtId}
+              onChange={(e) => onPatch({ districtId: e.target.value })}
+              disabled={fieldsLocked || isSaving || lookupsLoading}
+              className={fieldsLocked ? profileFieldLockedClass : profileSelectClass}
+            >
+              <option value="">
+                {lookupsLoading ? "Loading…" : "Select district"}
+              </option>
+              {districts.map((district) => (
+                <option key={district.id} value={String(district.id)}>
+                  {district.districtName}
+                </option>
+              ))}
+            </select>
           </FormField>
         </div>
 
         <div className={ui.layout.stack.sm}>
-          <Label className="text-sm text-muted-foreground">
+          <Label className={profileLabelClass}>
             Gender
-            {fieldsLocked && <SystemManagedBadge />}
+            {fieldsLocked ? <SystemManagedBadge /> : null}
           </Label>
           <GenderSelector
             genders={genders}
@@ -188,42 +193,19 @@ export function PersonalDetailsForm({
           />
         </div>
 
-        <FormField id="me-district" label="District" locked={fieldsLocked}>
-          <select
-            id="me-district"
-            value={draft.districtId}
-            onChange={(e) => onPatch({ districtId: e.target.value })}
-            disabled={fieldsLocked || isSaving || lookupsLoading}
-            className={fieldsLocked ? fieldLockedClass : selectClass}
-          >
-            <option value="" className="bg-background text-foreground">
-              {lookupsLoading ? "Loading…" : "Select district"}
-            </option>
-            {districts.map((district) => (
-              <option
-                key={district.id}
-                value={String(district.id)}
-                className="bg-background text-foreground"
-              >
-                {district.districtName}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        {!fieldsLocked && (
+        {!fieldsLocked ? (
           <div className={ui.layout.stack.sm}>
-            {isDirty && (
+            {isDirty ? (
               <p className={cn("text-xs", ui.typography.text.secondary)}>
                 Unsaved changes
               </p>
-            )}
+            ) : null}
             <div className="flex flex-row items-center justify-between gap-3 pt-1">
               <button
                 type="button"
                 onClick={onReset}
                 disabled={isSaving || !isDirty}
-                className={ui.compose.button("outline", "md")}
+                className={ui.compose.glassButton("sm")}
               >
                 <RotateCcw className="size-4" aria-hidden />
                 Reset
@@ -231,14 +213,17 @@ export function PersonalDetailsForm({
               <button
                 type="submit"
                 disabled={isSaving || lookupsLoading || !isDirty}
-                className={ui.compose.button("brand", "md")}
+                className={cn(
+                  ui.compose.button("brand", "sm"),
+                  "shadow-md shadow-brand/15",
+                )}
               >
                 <Save className="size-4" aria-hidden />
                 {isSaving ? "Saving…" : "Save changes"}
               </button>
             </div>
           </div>
-        )}
+        ) : null}
       </form>
 
       <ProfileSaveDialog

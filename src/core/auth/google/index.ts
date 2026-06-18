@@ -14,7 +14,6 @@ export {
 } from "./config/google-oauth.config";
 export { isOAuthProfileIncomplete, isProfileIncomplete } from "./utils/oauth-profile.util";
 export {
-  AccountSetupShell,
   AccountSetupWizard,
   useAccountSetupWizard,
 } from "./onboarding";

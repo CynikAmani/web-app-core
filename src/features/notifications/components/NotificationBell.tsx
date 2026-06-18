@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Bell, CheckCheck, Loader2, X } from "lucide-react";
 import { PermissionGuard } from "@/core/auth";
@@ -15,10 +16,19 @@ import {
   PopoverTrigger,
 } from "@/shared/components/ui/popover";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
+import {
+  topBarHudAccentVisible,
+  topBarHudFlyoutSurface,
+  topBarHudShellAccent,
+  topBarHudShellBase,
+  topBarHudShellGradient,
+  topBarHudTriggerStates,
+} from "@/shared/components/layout/top-bar/topBarHudStyles";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 import { NotificationPreviewItem } from "@/features/notifications/components/NotificationPreviewItem";
 import { useUnseenNotifications } from "@/features/notifications/hooks/useUnseenNotifications";
+import { useNotificationsStore } from "@/features/notifications/store/notifications.store";
 
 const COMPACT_LAYOUT_QUERY = "(max-width: 1023px)";
 
@@ -100,7 +110,7 @@ function NotificationBellPanel({
         </PopoverHeader>
       </div>
 
-      <ScrollArea className="max-h-80 min-h-[12rem] flex-1 lg:max-h-80">
+      <ScrollArea className="max-h-80 min-h-48 flex-1 lg:max-h-80">
         <div className="space-y-2 p-3">
           {isLoading ? (
             <div className="flex items-center justify-center py-10 text-sm text-muted-foreground">
@@ -147,17 +157,19 @@ function NotificationBellPanel({
   );
 }
 
-function NotificationBellTrigger({
-  unseenCount,
-  onClick,
-  isOpen,
-}: {
-  unseenCount: number;
-  onClick?: () => void;
-  isOpen?: boolean;
-}) {
+const NotificationBellTrigger = forwardRef<
+  HTMLButtonElement,
+  React.ComponentPropsWithoutRef<"button"> & {
+    unseenCount: number;
+    isOpen?: boolean;
+  }
+>(function NotificationBellTrigger(
+  { unseenCount, isOpen, onClick, className, ...props },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       aria-label={
@@ -167,32 +179,30 @@ function NotificationBellTrigger({
       }
       aria-expanded={isOpen}
       className={cn(
-        "group relative flex size-9 shrink-0 items-center justify-center sm:size-10",
-        "rounded-[10px] border border-foreground/[0.07] bg-background/35 backdrop-blur-md",
-        "transition-all duration-300 ease-out",
-        "hover:border-violet-400/25 hover:bg-background/55 hover:shadow-[0_0_20px_-6px_rgba(139,92,246,0.35)] active:scale-95",
-        "before:pointer-events-none before:absolute before:inset-0 before:rounded-[10px] before:bg-[linear-gradient(135deg,rgba(255,255,255,0.07),transparent_55%)] before:opacity-0 before:transition-opacity before:duration-300 group-hover:before:opacity-100",
-        isOpen && "border-violet-400/30 bg-background/55 shadow-[0_0_20px_-6px_rgba(139,92,246,0.35)]",
+        "group flex size-9 shrink-0 cursor-pointer items-center justify-center sm:size-10",
+        topBarHudShellBase,
+        topBarHudShellGradient,
+        topBarHudTriggerStates,
+        isOpen &&
+          "border-violet-400/30 bg-background/60 before:opacity-100 shadow-[0_0_24px_-8px_rgba(139,92,246,0.4)]",
+        className,
       )}
+      {...props}
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute left-0 top-0 size-2 border-l border-t border-foreground/20 transition-colors duration-300 group-hover:border-violet-400/40"
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute bottom-0 right-0 size-2 border-b border-r border-foreground/20 transition-colors duration-300 group-hover:border-violet-400/40"
+        className={cn(topBarHudAccentVisible, isOpen && "opacity-100")}
       />
 
       <Bell
-        className="size-[17px] text-muted-foreground transition-colors group-hover:text-foreground"
+        className="relative z-10 size-[17px] text-muted-foreground transition-colors group-hover:text-foreground"
         aria-hidden
       />
 
       {unseenCount > 0 ? (
         <Badge
           className={cn(
-            "absolute -right-1 -top-1 h-5 min-w-5 px-1",
+            "absolute -right-1 -top-1 z-10 h-5 min-w-5 px-1",
             "border-violet-300/30 bg-violet-500 text-[10px] font-bold text-white",
             "shadow-[0_0_16px_rgba(139,92,246,0.55)] dark:border-violet-400/20 dark:bg-violet-500",
           )}
@@ -202,12 +212,34 @@ function NotificationBellTrigger({
       ) : null}
     </button>
   );
+});
+
+function NotificationBellPanelSurface({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        topBarHudFlyoutSurface,
+        "relative z-[100] flex flex-col overflow-hidden p-0",
+        className,
+      )}
+    >
+      <span aria-hidden className={cn(topBarHudShellAccent, "opacity-100")} />
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col">{children}</div>
+    </div>
+  );
 }
 
 function NotificationBellInner() {
   const isCompact = useCompactNotificationLayout();
   const [open, setOpen] = useState(false);
   const [isMarking, setIsMarking] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   const {
     unseen,
@@ -218,6 +250,10 @@ function NotificationBellInner() {
     markTopBarAsViewed,
   } = useUnseenNotifications({ autoFetch: false });
 
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
 
@@ -226,7 +262,8 @@ function NotificationBellInner() {
       return;
     }
 
-    if (unseen.length > 0) {
+    const currentUnseen = useNotificationsStore.getState().unseen;
+    if (currentUnseen.length > 0) {
       void markTopBarAsViewed();
     }
   };
@@ -256,12 +293,6 @@ function NotificationBellInner() {
     onMarkAll: () => void handleMarkAll(),
   };
 
-  const panelSurfaceClass = cn(
-    "flex flex-col overflow-hidden p-0",
-    ui.surface.elevated,
-    "dark:bg-zinc-950/95",
-  );
-
   if (isCompact) {
     return (
       <>
@@ -271,31 +302,33 @@ function NotificationBellInner() {
           onClick={() => handleOpenChange(!open)}
         />
 
-        {open ? (
-          <>
-            <button
-              type="button"
-              aria-label="Close notifications"
-              onClick={handleClose}
-              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
-            />
+        {isMounted && open
+          ? createPortal(
+              <>
+                <button
+                  type="button"
+                  aria-label="Close notifications"
+                  onClick={handleClose}
+                  className="fixed inset-0 z-[90] bg-black/40 backdrop-blur-[2px]"
+                />
 
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Notifications"
-              className={cn(
-                panelSurfaceClass,
-                "fixed z-50 max-h-[min(32rem,calc(100dvh-5.5rem))]",
-                "inset-x-3 top-[calc(env(safe-area-inset-top)+3.75rem)]",
-                "rounded-2xl border border-white/15 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.55)]",
-                "dark:border-white/10",
-              )}
-            >
-              <NotificationBellPanel {...panelProps} />
-            </div>
-          </>
-        ) : null}
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Notifications"
+                  className={cn(
+                    "fixed inset-x-3 top-[calc(env(safe-area-inset-top)+3.75rem)] z-[100]",
+                    "max-h-[min(32rem,calc(100dvh-5.5rem))]",
+                  )}
+                >
+                  <NotificationBellPanelSurface className="max-h-[min(32rem,calc(100dvh-5.5rem))] rounded-2xl">
+                    <NotificationBellPanel {...panelProps} />
+                  </NotificationBellPanelSurface>
+                </div>
+              </>,
+              document.body,
+            )
+          : null}
       </>
     );
   }
@@ -309,14 +342,20 @@ function NotificationBellInner() {
       <PopoverContent
         align="end"
         side="bottom"
-        sideOffset={10}
+        sideOffset={6}
         collisionPadding={16}
         className={cn(
-          panelSurfaceClass,
-          "w-[min(22rem,calc(100vw-1.5rem))]",
+          topBarHudFlyoutSurface,
+          "relative z-[100] flex flex-col overflow-hidden p-0",
+          "w-[min(22rem,calc(100vw-1.5rem))] max-h-[min(32rem,calc(100dvh-5.5rem))]",
+          "origin-(--radix-popover-content-transform-origin)",
+          "data-[side=bottom]:slide-in-from-top-2",
         )}
       >
-        <NotificationBellPanel {...panelProps} />
+        <span aria-hidden className={cn(topBarHudShellAccent, "opacity-100")} />
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+          <NotificationBellPanel {...panelProps} />
+        </div>
       </PopoverContent>
     </Popover>
   );

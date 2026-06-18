@@ -3,7 +3,8 @@
 import { useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { ApiError } from "@/core/http";
-import { ROLES, useAuthStore, useRBAC } from "@/core/auth";
+import { ROLES, useAuthStore, useAuthUser, useRBAC } from "@/core/auth";
+import { formatPhoneWithPrefix } from "@/core/auth/utils/phone.util";
 import { syncAuthFromProfile } from "@/core/auth/utils/sync-auth-user.util";
 import { usePasswordValidation } from "@/core/auth/hooks/usePasswordValidation";
 import { meService } from "@/features/users/me/services/me.service";
@@ -18,6 +19,7 @@ function toErrorMessage(error: unknown, fallback: string): string {
 
 export function useMeActions() {
   const { hasRole } = useRBAC();
+  const { hasPassword } = useAuthUser();
   const isSuperAdmin = hasRole(ROLES.SUPER_ADMIN);
 
   const profile = useMeStore((state) => state.profile);
@@ -83,7 +85,9 @@ export function useMeActions() {
     const payload: UpdateProfileDto = {
       fullname: draft.fullname.trim(),
       email: draft.email.trim() || undefined,
-      phone: draft.phone.trim() || undefined,
+      phone: draft.phone.trim()
+        ? formatPhoneWithPrefix(draft.phone.trim())
+        : undefined,
       nationalId: draft.nationalId.trim() || undefined,
       genderId: draft.genderId ? Number(draft.genderId) : undefined,
       districtId: draft.districtId ? Number(draft.districtId) : undefined,
@@ -131,8 +135,10 @@ export function useMeActions() {
   const changePassword = useCallback(async () => {
     const store = useMeStore.getState();
     const draft = store.passwordDraft;
+    const userHasPassword =
+      useAuthStore.getState().user?.hasPassword ?? hasPassword;
 
-    if (!draft.currentPassword.trim()) {
+    if (userHasPassword && !draft.currentPassword.trim()) {
       toast.error("Current password is required.");
       return;
     }
@@ -151,17 +157,33 @@ export function useMeActions() {
 
     try {
       const response = await meService.changePassword({
-        currentPassword: draft.currentPassword,
         newPassword: draft.newPassword,
+        ...(userHasPassword
+          ? { currentPassword: draft.currentPassword }
+          : {}),
       });
+
+      useAuthStore.getState().updateUser({ hasPassword: true });
       store.resetPasswordDraft();
-      toast.success(response.message || "Password changed successfully.");
+      toast.success(
+        response.message ||
+          (userHasPassword
+            ? "Password changed successfully."
+            : "Account password set successfully."),
+      );
     } catch (error) {
-      toast.error(toErrorMessage(error, "Failed to change password."));
+      toast.error(
+        toErrorMessage(
+          error,
+          userHasPassword
+            ? "Failed to change password."
+            : "Failed to set account password.",
+        ),
+      );
     } finally {
       store.setChangingPassword(false);
     }
-  }, [passwordValidation.isValid]);
+  }, [hasPassword, passwordValidation.isValid]);
 
   const deleteAccount = useCallback(async (): Promise<boolean> => {
     if (isSuperAdmin) return false;
@@ -197,6 +219,7 @@ export function useMeActions() {
     isChangingPassword,
     isDeletingAccount,
     isSuperAdmin,
+    hasPassword,
     setActiveTab,
     patchPersonalDraft,
     resetPersonalDraftFromProfile,

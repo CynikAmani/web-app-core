@@ -31,7 +31,7 @@ export function TopBar() {
 
         <div className="hidden min-w-0 flex-1 lg:block" aria-hidden />
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
           <NotificationBell />
 
           <HudNode

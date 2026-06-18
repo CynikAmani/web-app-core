@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { AccountSetupGuard } from "@/core/auth";
-import {
-  AccountSetupShell,
-  AccountSetupWizard,
-} from "@/core/auth/google/onboarding";
+import { AuthShell, AccountSetupGuard } from "@/core/auth";
+import { AccountSetupWizard } from "@/core/auth/google/onboarding";
 
 export const metadata: Metadata = {
   title: "Complete your account",
@@ -12,9 +9,9 @@ export const metadata: Metadata = {
 export default function OAuthAccountSetupPage() {
   return (
     <AccountSetupGuard>
-      <AccountSetupShell>
+      <AuthShell>
         <AccountSetupWizard />
-      </AccountSetupShell>
+      </AuthShell>
     </AccountSetupGuard>
   );
 }

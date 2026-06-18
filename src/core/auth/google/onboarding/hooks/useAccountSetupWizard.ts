@@ -171,7 +171,8 @@ export function useAccountSetupWizard() {
     setIsSavingPassword(true);
 
     try {
-      await meService.setInitialPassword({ newPassword });
+      await meService.changePassword({ newPassword });
+      useAuthStore.getState().updateUser({ hasPassword: true });
       toast.success("Password configured successfully.");
       completeOnboarding();
     } catch (error) {

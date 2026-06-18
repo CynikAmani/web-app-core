@@ -6,16 +6,16 @@ import {
   KeyRound,
   Loader2,
   RefreshCw,
-  Shield,
   UserRound,
 } from "lucide-react";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 import { Badge } from "@/shared/components/ui/badge";
-import { ProfileAvatarControl } from "@/features/users";
+import { ProfileAvatarControl, ProfileIdentityCard } from "@/features/users";
 import { ChangePasswordForm } from "@/features/users/me/components/change-password-form";
 import { DangerZone } from "@/features/users/me/components/danger-zone";
 import { PersonalDetailsForm } from "@/features/users/me/components/personal-details-form";
+import { ProfileSectionPanel } from "@/features/users/me/components/profile-section-panel";
 import { useMeActions } from "@/features/users/me/hooks/useMeActions";
 import { useMeStore, type MeTab } from "@/features/users/me/store/me.store";
 
@@ -26,15 +26,33 @@ type NavItem = {
   icon: LucideIcon;
 };
 
+const SECTION_COPY: Record<
+  MeTab,
+  { title: string; description: string }
+> = {
+  profile: {
+    title: "Personal details",
+    description: "Update your contact information and location.",
+  },
+  password: {
+    title: "Password & sign-in",
+    description: "Manage how you sign in to your account.",
+  },
+  danger: {
+    title: "Delete account",
+    description: "Permanently remove your account from the platform.",
+  },
+};
+
 function ProfileSkeleton() {
   return (
     <div className={cn(ui.layout.stack.lg, "animate-pulse py-8")}>
       <div className="h-8 w-32 rounded bg-muted" />
-      <div className="size-24 rounded-full bg-muted" />
-      <div className="h-11 w-full rounded-lg bg-muted" />
-      <div className="space-y-3">
+      <div className={cn(ui.surface.inset, "h-28 rounded-lg")} />
+      <div className="h-11 w-full rounded-xl bg-muted" />
+      <div className={cn(ui.surface.inset, "space-y-3 rounded-lg p-6")}>
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-10 rounded-lg bg-muted" />
+          <div key={i} className="h-11 rounded-lg bg-muted" />
         ))}
       </div>
     </div>
@@ -57,6 +75,7 @@ export function MeProfileView() {
     isChangingPassword,
     isDeletingAccount,
     isSuperAdmin,
+    hasPassword,
     setActiveTab,
     patchPersonalDraft,
     resetPersonalDraftFromProfile,
@@ -128,49 +147,39 @@ export function MeProfileView() {
 
   if (!profile) return null;
 
+  const section = SECTION_COPY[activeTab];
+
   return (
     <div className={cn(ui.layout.container.narrow, "py-6 sm:py-10")}>
       <header className={cn(ui.layout.stack.sm, "mb-6")}>
-        <h1 className={ui.typography.heading.lg}>Profile</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className={ui.typography.heading.lg}>Profile</h1>
+          {isSuperAdmin ? (
+            <Badge variant="secondary" className="gap-1 text-[10px]">
+              Super Admin
+            </Badge>
+          ) : null}
+        </div>
         <p className={cn("text-sm", ui.typography.text.secondary)}>
           Manage your personal information and account security.
         </p>
       </header>
 
       <div className={ui.layout.stack.lg}>
-        {/* Identity */}
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-start sm:gap-6">
-          <ProfileAvatarControl
-            fullname={profile.fullname}
-            avatarUrl={profile.avatarUrl}
-            avatarRevision={avatarRevision}
-            isUploading={isUploadingAvatar}
-            onUpload={uploadAvatar}
-            className="shrink-0 self-center sm:self-auto"
-          />
-          <div className={cn(ui.layout.stack.sm, "text-center sm:text-left")}>
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <p className="text-base font-medium text-foreground">
-                {profile.fullname}
-              </p>
-              {isSuperAdmin && (
-                <Badge variant="secondary" className="gap-1 text-[10px]">
-                  <Shield className="size-3" aria-hidden />
-                  Super Admin
-                </Badge>
-              )}
-            </div>
-            <p className="text-sm text-foreground">
-              <span className="text-muted-foreground">Username · </span>
-              <span className="font-medium">{profile.userId}</span>
-            </p>
-            <p className={cn("text-sm", ui.typography.text.secondary)}>
-              {profile.email ?? "No email on file"}
-            </p>
-          </div>
-        </div>
+        <ProfileIdentityCard
+          profile={profile}
+          avatarSlot={
+            <ProfileAvatarControl
+              fullname={profile.fullname}
+              avatarUrl={profile.avatarUrl}
+              avatarRevision={avatarRevision}
+              isUploading={isUploadingAvatar}
+              onUpload={uploadAvatar}
+              className="size-16 shrink-0"
+            />
+          }
+        />
 
-        {/* Segmented tab bar — reads clearly as tabs on mobile and desktop */}
         <div className={ui.layout.stack.sm}>
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             Settings
@@ -217,12 +226,12 @@ export function MeProfileView() {
                       <span className="sm:hidden">{item.shortLabel}</span>
                       <span className="hidden sm:inline">{item.label}</span>
                     </span>
-                    {isActive && (
+                    {isActive ? (
                       <span
                         className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand sm:hidden"
                         aria-hidden
                       />
-                    )}
+                    ) : null}
                   </button>
                 );
               })}
@@ -230,55 +239,60 @@ export function MeProfileView() {
           </div>
         </div>
 
-        {/* Tab panels */}
         <div
           role="tabpanel"
           id={`profile-panel-${activeTab}`}
           aria-labelledby={`profile-tab-${activeTab}`}
           className="min-w-0"
         >
-          {activeTab === "profile" && (
-            <PersonalDetailsForm
-              profile={profile}
-              draft={personalDraft}
-              isSuperAdmin={isSuperAdmin}
-              isSaving={isSavingProfile}
-              onPatch={patchPersonalDraft}
-              onReset={() => resetPersonalDraftFromProfile(profile)}
-              onSave={() => saveProfile()}
-            />
-          )}
+          <ProfileSectionPanel
+            title={section.title}
+            description={section.description}
+          >
+            {activeTab === "profile" && (
+              <PersonalDetailsForm
+                profile={profile}
+                draft={personalDraft}
+                isSuperAdmin={isSuperAdmin}
+                isSaving={isSavingProfile}
+                onPatch={patchPersonalDraft}
+                onReset={() => resetPersonalDraftFromProfile(profile)}
+                onSave={() => saveProfile()}
+              />
+            )}
 
-          {activeTab === "password" && (
-            <ChangePasswordForm
-              draft={passwordDraft}
-              validation={passwordValidation}
-              isSaving={isChangingPassword}
-              onPatch={patchPasswordDraft}
-              onReset={resetPasswordDraft}
-              onSubmit={() => void changePassword()}
-            />
-          )}
+            {activeTab === "password" && (
+              <ChangePasswordForm
+                draft={passwordDraft}
+                validation={passwordValidation}
+                hasPassword={hasPassword}
+                isSaving={isChangingPassword}
+                onPatch={patchPasswordDraft}
+                onReset={resetPasswordDraft}
+                onSubmit={() => void changePassword()}
+              />
+            )}
 
-          {activeTab === "danger" && !isSuperAdmin && (
-            <DangerZone
-              isDeleting={isDeletingAccount}
-              onDelete={deleteAccount}
-            />
-          )}
+            {activeTab === "danger" && !isSuperAdmin && (
+              <DangerZone
+                isDeleting={isDeletingAccount}
+                onDelete={deleteAccount}
+              />
+            )}
 
-          {(isSavingProfile || isChangingPassword) && (
-            <p
-              className={cn(
-                "mt-6 flex items-center gap-2 text-xs",
-                ui.typography.text.secondary,
-              )}
-              aria-live="polite"
-            >
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
-              Saving…
-            </p>
-          )}
+            {(isSavingProfile || isChangingPassword) && (
+              <p
+                className={cn(
+                  "mt-6 flex items-center gap-2 text-xs",
+                  ui.typography.text.secondary,
+                )}
+                aria-live="polite"
+              >
+                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                Saving…
+              </p>
+            )}
+          </ProfileSectionPanel>
         </div>
       </div>
     </div>

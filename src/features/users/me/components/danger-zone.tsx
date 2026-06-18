@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import {
+  profileFieldClass,
+  profileLabelClass,
+} from "@/features/users/components/profile-form.styles";
 import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
-import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +21,6 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 
 const CONFIRMATION_PHRASE = "DELETE MY ACCOUNT";
-const fieldClass = cn(ui.compose.input(), "h-10");
 
 interface DangerZoneProps {
   isDeleting: boolean;
@@ -40,14 +42,13 @@ export function DangerZone({ isDeleting, onDelete }: DangerZoneProps) {
     <div className={ui.layout.stack.lg}>
       <div
         className={cn(
-          ui.layout.stack.sm,
-          "rounded-lg bg-destructive/5 px-4 py-4 dark:bg-destructive/10",
+          ui.surface.inset,
+          "border-destructive/20 bg-destructive/5 px-4 py-4 dark:bg-destructive/10",
         )}
       >
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
           <div className={ui.layout.stack.sm}>
-            <h2 className="text-base font-medium text-foreground">Delete account</h2>
             <p className={cn("text-sm leading-relaxed", ui.typography.text.secondary)}>
               This soft-deletes your account and signs you out immediately. Only a
               system administrator can restore a deleted account — you will not be
@@ -65,14 +66,17 @@ export function DangerZone({ isDeleting, onDelete }: DangerZoneProps) {
         }}
       >
         <DialogTrigger asChild>
-          <Button
-            variant="destructive"
+          <button
+            type="button"
             disabled={isDeleting}
-            className={cn(ui.compose.button("destructive", "lg"), "h-11 w-full gap-2 sm:w-auto")}
+            className={cn(
+              ui.compose.button("destructive", "sm"),
+              "gap-2 shadow-md",
+            )}
           >
             <Trash2 className="size-4" aria-hidden />
             Delete my account
-          </Button>
+          </button>
         </DialogTrigger>
 
         <DialogContent className={cn(ui.surface.elevated, "sm:max-w-md")} showCloseButton>
@@ -87,7 +91,7 @@ export function DangerZone({ isDeleting, onDelete }: DangerZoneProps) {
           </DialogHeader>
 
           <div className={ui.layout.stack.sm}>
-            <Label htmlFor="delete-confirmation" className="text-sm text-muted-foreground">
+            <Label htmlFor="delete-confirmation" className={profileLabelClass}>
               Confirmation
             </Label>
             <Input
@@ -97,25 +101,26 @@ export function DangerZone({ isDeleting, onDelete }: DangerZoneProps) {
               placeholder={CONFIRMATION_PHRASE}
               autoComplete="off"
               disabled={isDeleting}
-              className={fieldClass}
+              className={profileFieldClass}
             />
           </div>
 
           <DialogFooter className="gap-2 sm:flex-row">
-            <Button
+            <button
               type="button"
-              variant="outline"
               onClick={handleClose}
               disabled={isDeleting}
-              className={cn(ui.compose.button("outline", "md"), "h-11 w-full sm:w-auto")}
+              className={cn(ui.compose.glassButton("sm"), "w-full sm:w-auto")}
             >
               Cancel
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              variant="destructive"
               disabled={!canDelete || isDeleting}
-              className={cn(ui.compose.button("destructive", "md"), "h-11 w-full sm:w-auto")}
+              className={cn(
+                ui.compose.button("destructive", "sm"),
+                "w-full gap-2 sm:w-auto",
+              )}
               onClick={async () => {
                 const deleted = await onDelete();
                 if (deleted) handleClose();
@@ -132,7 +137,7 @@ export function DangerZone({ isDeleting, onDelete }: DangerZoneProps) {
                   Confirm delete
                 </>
               )}
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

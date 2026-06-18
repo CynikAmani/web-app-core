@@ -1,6 +1,7 @@
 "use client";
 
 import type { AccountSetupStep } from "@/core/auth/google/onboarding/types/account-setup.types";
+import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 
 const STEP_TITLES = ["Personal details", "Security"] as const;
@@ -15,20 +16,28 @@ export function AccountSetupStepIndicator({
   const progressPercent = Math.round((current / 2) * 100);
 
   return (
-    <div className="space-y-4" aria-live="polite">
+    <div className={ui.layout.stack.md} aria-live="polite">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">
+          <p
+            className={cn(
+              "text-[11px] font-semibold uppercase tracking-[0.24em]",
+              ui.typography.text.secondary,
+            )}
+          >
             Step {current} of 2
           </p>
           <p
             key={current}
-            className="animate-in fade-in slide-in-from-bottom-2 text-lg font-semibold tracking-tight text-slate-100 duration-500"
+            className={cn(
+              "animate-in fade-in slide-in-from-bottom-2 text-lg font-semibold tracking-tight duration-500",
+              ui.typography.text.primary,
+            )}
           >
             {STEP_TITLES[current - 1]}
           </p>
         </div>
-        <span className="shrink-0 text-sm font-semibold tabular-nums text-brand">
+        <span className={cn("shrink-0 text-sm font-semibold tabular-nums", ui.typography.text.brand)}>
           {progressPercent}%
         </span>
       </div>
@@ -48,7 +57,7 @@ export function AccountSetupStepIndicator({
           return (
             <div
               key={stepNum}
-              className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"
+              className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
             >
               <div
                 className={cn(

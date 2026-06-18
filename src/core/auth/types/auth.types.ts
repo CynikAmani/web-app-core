@@ -10,6 +10,8 @@ export interface AuthUser {
   isBlocked: boolean | null;
   /** Set by backend when mandatory baseline registration is unfinished. */
   isNewUser?: boolean;
+  /** Whether the account has a local password (false for OAuth-only users). */
+  hasPassword?: boolean;
   roles: string[];
   permissions: string[];
 }

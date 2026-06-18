@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PermissionGuard, UnauthorizedView } from "@/core/auth";
+import { PermissionGuard } from "@/core/auth";
 import { PERMISSIONS } from "@/core/auth/permissions/permissions.config";
 import { ui } from "@/shared/config/uiClasses";
 import { useRoles } from "@/features/role-management/hooks/useRoles";
@@ -30,11 +30,8 @@ export function RoleManagementView() {
   return (
     <PermissionGuard
       permission={PERMISSIONS.ROLES.READ}
-      fallback={
-        <div className={`${ui.layout.flex.center} min-h-[60vh]`}>
-          <UnauthorizedView />
-        </div>
-      }
+      showAccessFallback
+      featureLabel="Role & Permission Management"
     >
       {/* lg: fixed frame = viewport − top bar (3.25rem) − main padding (3rem); panels scroll internally */}
       <div className="flex flex-col gap-4 px-4 py-4 sm:p-0 lg:h-[calc(100dvh-6.25rem)]">

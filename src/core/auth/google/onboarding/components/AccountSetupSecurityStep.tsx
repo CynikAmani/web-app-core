@@ -2,19 +2,22 @@
 
 import { useState } from "react";
 import { ChevronLeft, Eye, EyeOff, KeyRound, SkipForward } from "lucide-react";
-import { ui } from "@/shared/config/uiClasses";
-import { cn } from "@/shared/utils/cn";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+import {
+  authInputSurfaceClass,
+  authPrimaryButtonClass,
+  authSurfaceButtonClass,
+} from "@/core/auth/components/auth-form.styles";
 import { PasswordMatchHint } from "@/core/auth/components/PasswordMatchHint";
 import { PasswordStrengthPanel } from "@/core/auth/components/PasswordStrengthPanel";
 import type { AccountSetupPasswordDraft } from "@/core/auth/google/onboarding/types/account-setup.types";
 import type { PasswordValidationResult } from "@/core/auth/hooks/usePasswordValidation";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import { ui } from "@/shared/config/uiClasses";
+import { cn } from "@/shared/utils/cn";
 
-const fieldClass = cn(
-  ui.compose.input(),
-  "h-11 border-slate-700/80 bg-slate-900/60 pr-10 text-slate-100 placeholder:text-slate-500",
-);
+const fieldClass = cn(ui.compose.input(), "h-11 pr-10", authInputSurfaceClass);
+const labelClass = "text-[0.8125rem] font-medium";
 
 interface AccountSetupSecurityStepProps {
   draft: AccountSetupPasswordDraft;
@@ -45,7 +48,7 @@ function PasswordField({
 
   return (
     <div className={ui.layout.stack.sm}>
-      <Label htmlFor={id} className="text-sm text-slate-400">
+      <Label htmlFor={id} className={labelClass}>
         {label}
       </Label>
       <div className="relative">
@@ -61,7 +64,11 @@ function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+          className={cn(
+            "absolute top-1/2 right-2.5 -translate-y-1/2",
+            ui.typography.text.secondary,
+            "hover:text-foreground",
+          )}
           aria-label={visible ? "Hide password" : "Show password"}
         >
           {visible ? (
@@ -92,17 +99,15 @@ export function AccountSetupSecurityStep({
 
   return (
     <form
-      className="space-y-6"
+      className={ui.layout.stack.lg}
       onSubmit={(event) => {
         event.preventDefault();
         onFinish();
       }}
     >
-      <div className="space-y-1">
-        <h2 className="text-base font-semibold text-slate-100">
-          Secure your account
-        </h2>
-        <p className="text-sm leading-relaxed text-slate-400">
+      <div className={ui.layout.stack.sm}>
+        <h2 className={ui.typography.heading.sm}>Secure your account</h2>
+        <p className={cn("text-sm leading-relaxed", ui.typography.text.secondary)}>
           Optionally set a password so you can also sign in with email or
           username. You can skip this and continue using Google.
         </p>
@@ -144,10 +149,7 @@ export function AccountSetupSecurityStep({
           type="button"
           onClick={onBack}
           disabled={isSaving}
-          className={cn(
-            ui.compose.button("outline", "md"),
-            "h-11 flex-1 gap-1 border-slate-700 bg-slate-900/40 text-slate-200 hover:bg-slate-800",
-          )}
+          className={cn(authSurfaceButtonClass, "h-11 flex-1 gap-1")}
         >
           <ChevronLeft className="size-4" aria-hidden />
           Back
@@ -157,10 +159,7 @@ export function AccountSetupSecurityStep({
           type="button"
           onClick={onSkip}
           disabled={isSaving}
-          className={cn(
-            ui.compose.button("outline", "md"),
-            "h-11 flex-1 gap-1 border-slate-700 bg-slate-900/40 text-slate-200 hover:bg-slate-800",
-          )}
+          className={cn(authSurfaceButtonClass, "h-11 flex-1 gap-1")}
         >
           <SkipForward className="size-4" aria-hidden />
           Skip for now
@@ -172,10 +171,7 @@ export function AccountSetupSecurityStep({
             isSaving ||
             (wantsPassword && (!validation.isValid || !passwordsMatch))
           }
-          className={cn(
-            ui.compose.button("brand", "md"),
-            "h-11 flex-1 gap-1 shadow-lg shadow-brand/20",
-          )}
+          className={cn(authPrimaryButtonClass, "h-11 flex-1 gap-1")}
         >
           <KeyRound className="size-4" aria-hidden />
           {isSaving ? "Finishing…" : wantsPassword ? "Save & finish" : "Finish setup"}

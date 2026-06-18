@@ -11,6 +11,7 @@ export type AuthUserSnapshot = {
   districtId?: number | null;
   isBlocked: boolean | null;
   isNewUser?: boolean;
+  hasPassword?: boolean;
   roles: string[];
   permissions: string[];
 };
@@ -30,6 +31,7 @@ export function buildAuthUserFromLogin(user: AuthUserSnapshot) {
     avatarUrl: user.avatarUrl ?? null,
     isBlocked: user.isBlocked,
     isNewUser: user.isNewUser ?? false,
+    hasPassword: user.hasPassword ?? false,
     roles: user.roles || [],
     permissions: user.permissions || [],
     ...(user.phone !== undefined ? { phone: user.phone } : {}),

@@ -17,9 +17,11 @@ import { SignUpForm } from "./SignUpForm";
 
 interface AuthShellProps {
   children?: ReactNode;
+  /** Full-viewport centered content without the auth card width cap (e.g. OAuth callback). */
+  bare?: boolean;
 }
 
-export function AuthShell({ children }: AuthShellProps) {
+export function AuthShell({ children, bare = false }: AuthShellProps) {
   const { theme, toggleTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
@@ -82,7 +84,14 @@ export function AuthShell({ children }: AuthShellProps) {
         </button>
       </div>
 
-      <div className="relative z-10 w-full max-w-md px-6 py-10 sm:max-w-lg lg:max-w-xl">
+      <div
+        className={cn(
+          "relative z-10 w-full px-6 py-10",
+          bare
+            ? "flex min-h-[calc(100vh-4.5rem)] flex-col items-center justify-center"
+            : "max-w-md sm:max-w-lg lg:max-w-xl",
+        )}
+      >
         {children ??
           (isSignIn ? (
             <SignInForm onSwitchToSignUp={() => setView("signup")} />

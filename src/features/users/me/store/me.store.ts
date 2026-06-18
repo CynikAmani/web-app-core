@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { parsePhoneLocalDigits } from "@/core/auth/utils/phone.util";
 import type { MeProfile } from "@/features/users/me/types/me.types";
 
 export type MeTab = "profile" | "password" | "danger";
@@ -37,7 +38,7 @@ function profileToDraft(profile: MeProfile): PersonalDetailsDraft {
   return {
     fullname: profile.fullname,
     email: profile.email ?? "",
-    phone: profile.phone ?? "",
+    phone: parsePhoneLocalDigits(profile.phone),
     nationalId: profile.nationalId ?? "",
     genderId: profile.genderId != null ? String(profile.genderId) : "",
     districtId: profile.districtId != null ? String(profile.districtId) : "",

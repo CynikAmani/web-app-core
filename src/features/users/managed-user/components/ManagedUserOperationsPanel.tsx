@@ -50,7 +50,7 @@ interface ManagedUserOperationsPanelProps {
   pendingAction: string | null;
   onRegenerateRecovery: (userId: string) => Promise<boolean>;
   onTerminateSessions: (userId: string) => Promise<boolean>;
-  onToggleBlock: (userId: string) => Promise<boolean>;
+  onToggleBlock: (userId: string, isBlocked: boolean) => Promise<boolean>;
   onSoftDelete: (userId: string) => Promise<boolean>;
   onRestore: (userId: string) => Promise<boolean>;
 }
@@ -234,7 +234,7 @@ export function ManagedUserOperationsPanel({
           succeeded = await onTerminateSessions(userId);
           break;
         case "deactivate":
-          succeeded = await onToggleBlock(userId);
+          succeeded = await onToggleBlock(userId, !detail.isBlocked);
           break;
         case "delete":
           succeeded = await onSoftDelete(userId);

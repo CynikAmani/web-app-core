@@ -1,49 +1,110 @@
 "use client";
 
+import Link from "next/link";
+import { Loader2, LogOut, UserRound } from "lucide-react";
+import { useAuthMutation } from "@/core/auth/hooks/useAuthMutation";
 import { useAuthUser } from "@/core/auth/hooks/useAuthUser";
-import {
-  formatRoleLabel,
-} from "@/shared/components/layout/utils/user-display.utils";
 import { UserNavAvatar } from "@/shared/components/layout/utils/UserNavAvatar";
+import { Button } from "@/shared/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
 import { cn } from "@/shared/utils/cn";
+import {
+  topBarHudAccentVisible,
+  topBarHudFlyoutSurface,
+  topBarHudShellAccent,
+  topBarHudShellBase,
+  topBarHudShellGradient,
+  topBarHudTriggerStates,
+} from "@/shared/components/layout/top-bar/topBarHudStyles";
+
+const PROFILE_PATH = "/app/my-profile";
 
 export function ProfileHudNode() {
-  const { user, roles } = useAuthUser();
+  const { user } = useAuthUser();
+  const { logout, isPending } = useAuthMutation();
+
   const displayName = user?.fullname?.trim() || "Operator";
-  const primaryRole = roles[0] ? formatRoleLabel(roles[0]) : "Member";
 
   return (
-    <button
-      type="button"
-      aria-label="Profile — controls coming soon"
-      className={cn(
-        "group relative flex h-9 max-w-[11rem] shrink-0 items-center gap-2 overflow-hidden rounded-[10px] sm:h-10 sm:max-w-[13rem]",
-        "border border-foreground/[0.07] bg-background/35 px-1.5 backdrop-blur-md sm:px-2",
-        "transition-all duration-300 ease-out",
-        "hover:border-violet-400/25 hover:bg-background/55 hover:shadow-[0_0_24px_-8px_rgba(139,92,246,0.4)]",
-        "active:scale-[0.98]",
-        "before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_0%_0%,rgba(167,139,250,0.12),transparent_65%)] before:opacity-0 before:transition-opacity before:duration-300 group-hover:before:opacity-100",
-      )}
-    >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-1 left-0 w-px bg-gradient-to-b from-transparent via-violet-400/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label="Open account menu"
+          className={cn(
+            "group flex h-9 max-w-44 shrink-0 cursor-pointer items-center gap-2 px-2 sm:h-10 sm:max-w-52 sm:px-2.5",
+            topBarHudShellBase,
+            topBarHudShellGradient,
+            topBarHudTriggerStates,
+          )}
+        >
+          <span aria-hidden className={cn(topBarHudAccentVisible)} />
 
-      <UserNavAvatar
-        className="size-7 border border-foreground/10 bg-foreground/[0.04] sm:size-8"
-        fallbackTextClassName="text-[10px] font-semibold sm:text-[11px]"
-        statusDotClassName="size-2 bg-violet-400/90"
-      />
+          <UserNavAvatar
+            className="relative z-10 size-7 border border-foreground/10 bg-foreground/4 sm:size-8"
+            fallbackTextClassName="text-[10px] font-semibold sm:text-[11px]"
+            statusDotClassName="size-2 bg-violet-400/90"
+          />
 
-      <span className="hidden min-w-0 flex-1 text-left md:block">
-        <span className="block truncate text-xs font-medium leading-tight text-foreground">
-          {displayName}
-        </span>
-        <span className="mt-0.5 block truncate font-mono text-[9px] uppercase leading-tight tracking-[0.14em] text-muted-foreground/55">
-          {primaryRole}
-        </span>
-      </span>
-    </button>
+          <span className="relative z-10 hidden min-w-0 flex-1 truncate text-left text-xs font-medium text-foreground sm:text-sm md:block">
+            {displayName}
+          </span>
+        </button>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent
+        align="end"
+        sideOffset={6}
+        className={cn(
+          topBarHudFlyoutSurface,
+          "z-50 min-w-(--radix-dropdown-menu-trigger-width) w-(--radix-dropdown-menu-trigger-width) max-w-52",
+          "p-1.5",
+          "origin-(--radix-dropdown-menu-content-transform-origin)",
+          "data-[side=bottom]:slide-in-from-top-2",
+        )}
+      >
+        <span aria-hidden className={cn(topBarHudShellAccent, "opacity-100")} />
+
+        <div className="relative z-10 space-y-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 w-full cursor-pointer justify-start gap-2 px-2.5 font-medium"
+            asChild
+          >
+            <Link href={PROFILE_PATH}>
+              <UserRound className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">My Profile</span>
+            </Link>
+          </Button>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={isPending}
+            onClick={() => void logout()}
+            className={cn(
+              "h-9 w-full cursor-pointer justify-start gap-2 px-2.5 font-medium",
+              "text-destructive hover:bg-destructive/10 hover:text-destructive",
+              "focus-visible:ring-destructive/30",
+            )}
+          >
+            {isPending ? (
+              <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+            ) : (
+              <LogOut className="size-4 shrink-0" aria-hidden />
+            )}
+            <span className="truncate">
+              {isPending ? "Signing out…" : "Logout"}
+            </span>
+          </Button>
+        </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

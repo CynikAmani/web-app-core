@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGroup, motion } from "framer-motion";
@@ -12,6 +12,59 @@ import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 import type { NavItem } from "@/shared/config/navigation.config";
 
+const MARKER_SPRING = { type: "spring" as const, stiffness: 480, damping: 34 };
+
+function MobileDockActiveMarker() {
+  return (
+    <>
+      <motion.span
+        layoutId="mobile-dock-active"
+        className={cn(
+          "pointer-events-none absolute inset-0 rounded-[1.125rem]",
+          "bg-brand/11 ring-1 ring-brand/22",
+          "shadow-[inset_0_1px_0_0_rgba(255,255,255,0.62),0_4px_14px_-6px_hsl(var(--brand)/0.55)]",
+          "dark:bg-brand/16 dark:ring-brand/32 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_6px_18px_-8px_hsl(var(--brand)/0.45)]",
+        )}
+        transition={MARKER_SPRING}
+      />
+      <motion.span
+        layoutId="mobile-dock-active-specular"
+        className={cn(
+          "pointer-events-none absolute inset-0 rounded-[1.125rem]",
+          "bg-[radial-gradient(ellipse_at_30%_0%,rgba(255,255,255,0.55),transparent_62%)]",
+          "dark:bg-[radial-gradient(ellipse_at_30%_0%,rgba(255,255,255,0.16),transparent_65%)]",
+        )}
+        transition={MARKER_SPRING}
+      />
+      <motion.span
+        layoutId="mobile-dock-brand-glow"
+        className="pointer-events-none absolute -inset-x-0.5 -bottom-2 h-5 rounded-full bg-brand/30 blur-lg dark:bg-brand/25"
+        transition={MARKER_SPRING}
+      />
+      <motion.span
+        layoutId="mobile-dock-active-arc"
+        className="pointer-events-none absolute -top-1 left-1/2 h-[2px] w-4 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_12px_hsl(var(--brand)/0.85)]"
+        transition={MARKER_SPRING}
+      />
+    </>
+  );
+}
+
+function MobileDockIconShell({
+  isActive,
+  children,
+}: {
+  isActive: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span className="relative flex size-9 shrink-0 items-center justify-center">
+      {isActive ? <MobileDockActiveMarker /> : null}
+      <span className="relative">{children}</span>
+    </span>
+  );
+}
+
 function MoreDockButton({
   isActive,
   isOpen,
@@ -21,54 +74,46 @@ function MoreDockButton({
   isOpen: boolean;
   onToggle: () => void;
 }) {
+  const highlighted = isActive || isOpen;
+
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={isOpen}
       aria-label="Open workspace menu"
-      className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 active:scale-95"
+      className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 pt-1 active:scale-95"
     >
-      {(isActive || isOpen) && (
-        <motion.span
-          layoutId="mobile-dock-active"
+      <MobileDockIconShell isActive={highlighted}>
+        <span
           className={cn(
-            "pointer-events-none absolute inset-x-1.5 inset-y-1 rounded-2xl",
-            ui.glass.fill,
-            ui.glass.innerFrame,
+            "flex size-9 items-center justify-center rounded-xl transition-colors duration-200",
+            highlighted ? "text-brand" : "text-muted-foreground",
           )}
-          transition={{ type: "spring", stiffness: 480, damping: 34 }}
-        />
-      )}
-
-      <span
-        className={cn(
-          "relative flex size-9 items-center justify-center rounded-xl transition-colors duration-200",
-          isActive || isOpen ? "text-brand" : "text-muted-foreground",
-        )}
-      >
-        <motion.span
-          animate={{ rotate: isOpen ? 45 : 0, scale: isOpen ? 1.08 : 1 }}
-          transition={{ type: "spring", stiffness: 420, damping: 28 }}
-          className="grid grid-cols-2 gap-[3px]"
-          aria-hidden
         >
-          {[0, 1, 2, 3].map((dot) => (
-            <span
-              key={dot}
-              className={cn(
-                "size-[5px] rounded-full",
-                isActive || isOpen ? "bg-brand" : "bg-current",
-              )}
-            />
-          ))}
-        </motion.span>
-      </span>
+          <motion.span
+            animate={{ rotate: isOpen ? 45 : 0, scale: isOpen ? 1.08 : 1 }}
+            transition={{ type: "spring", stiffness: 420, damping: 28 }}
+            className="grid grid-cols-2 gap-[3px]"
+            aria-hidden
+          >
+            {[0, 1, 2, 3].map((dot) => (
+              <span
+                key={dot}
+                className={cn(
+                  "size-[5px] rounded-full",
+                  highlighted ? "bg-brand" : "bg-current",
+                )}
+              />
+            ))}
+          </motion.span>
+        </span>
+      </MobileDockIconShell>
 
       <span
         className={cn(
-          "relative max-w-full truncate text-[10px] font-semibold leading-none tracking-tight",
-          isActive || isOpen ? "text-brand" : "text-muted-foreground",
+          "w-full truncate px-0.5 text-center text-[10px] font-medium leading-none tracking-tight",
+          highlighted ? "font-semibold text-brand" : "text-muted-foreground",
         )}
       >
         More
@@ -91,49 +136,30 @@ function DockLink({
     <Link
       href={item.href}
       aria-current={isActive ? "page" : undefined}
-      className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 active:scale-95"
+      className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 pt-1 active:scale-95"
     >
-      {isActive && (
-        <>
-          <motion.span
-            layoutId="mobile-dock-active"
-            className={cn(
-              "pointer-events-none absolute inset-x-1.5 inset-y-1 rounded-2xl",
-              ui.glass.fill,
-              ui.glass.innerFrame,
-            )}
-            transition={{ type: "spring", stiffness: 480, damping: 34 }}
-          />
-          <motion.span
-            layoutId="mobile-dock-brand-glow"
-            className="pointer-events-none absolute inset-x-4 bottom-1 h-4 rounded-full bg-brand/25 blur-md"
-            transition={{ type: "spring", stiffness: 480, damping: 34 }}
-          />
-        </>
-      )}
-
-      <span
-        className={cn(
-          "relative flex size-9 items-center justify-center rounded-xl transition-all duration-200",
-          isActive
-            ? "text-brand"
-            : "text-muted-foreground",
-        )}
-      >
-        <Icon
+      <MobileDockIconShell isActive={isActive}>
+        <span
           className={cn(
-            "size-[1.35rem] transition-transform duration-200",
-            isActive && "scale-110",
+            "flex size-9 items-center justify-center rounded-xl transition-colors duration-200",
+            isActive ? "text-brand" : "text-muted-foreground",
           )}
-          strokeWidth={isActive ? 2.25 : 1.75}
-          aria-hidden
-        />
-      </span>
+        >
+          <Icon
+            className={cn(
+              "size-[1.35rem] transition-transform duration-200",
+              isActive && "scale-110",
+            )}
+            strokeWidth={isActive ? 2.25 : 1.75}
+            aria-hidden
+          />
+        </span>
+      </MobileDockIconShell>
 
       <span
         className={cn(
-          "relative max-w-full truncate text-[10px] font-semibold leading-none tracking-tight transition-colors",
-          isActive ? "text-brand" : "text-muted-foreground",
+          "w-full truncate px-0.5 text-center text-[10px] font-medium leading-none tracking-tight transition-colors",
+          isActive ? "font-semibold text-brand" : "text-muted-foreground",
         )}
       >
         {label}
@@ -205,11 +231,11 @@ export function MobileBottomNav() {
           {/* Brand hairline */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-brand/50 to-transparent"
+            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-brand/50 to-transparent"
           />
 
           <LayoutGroup id="mobile-dock">
-            <ul className="relative flex h-[3.75rem] items-stretch px-1.5">
+            <ul className="relative flex h-15 items-stretch px-1.5">
               {dockItems.map((item) => (
                 <li key={item.href} className="flex min-w-0 flex-1">
                   <DockLink

@@ -5,6 +5,14 @@ export {
   ProfileAvatarModal,
   profileAvatarPhotoFrameClass,
 } from "./components";
+export { ProfileIdentityCard } from "./components/profile-identity-card";
+export type { ProfileIdentity } from "./components/profile-identity-card";
+export {
+  profileFieldClass,
+  profileFieldLockedClass,
+  profileLabelClass,
+  profileSelectClass,
+} from "./components/profile-form.styles";
 export type { ProfileAvatarModalMode } from "./components";
 export {
   ManagedUsersView,

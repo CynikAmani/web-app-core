@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthShell } from "@/core/auth";
 import { GoogleCallbackHandler } from "@/core/auth/google";
 
 export const metadata: Metadata = {
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function AuthCallbackPage() {
-  return <GoogleCallbackHandler />;
+  return (
+    <AuthShell bare>
+      <GoogleCallbackHandler />
+    </AuthShell>
+  );
 }

@@ -78,6 +78,10 @@ export interface UpdateManagedUserDto {
   roleIds?: number[];
 }
 
+export interface SetUserBlockStatusDto {
+  isBlocked: boolean;
+}
+
 export interface MessageResponse {
   message: string;
 }

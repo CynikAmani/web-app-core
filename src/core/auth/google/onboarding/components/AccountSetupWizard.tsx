@@ -1,12 +1,14 @@
 "use client";
 
 import { Loader2, RefreshCw } from "lucide-react";
-import { ui } from "@/shared/config/uiClasses";
-import { cn } from "@/shared/utils/cn";
+import { AuthCardWrapper } from "@/core/auth/components/AuthCardWrapper";
+import { authSurfaceButtonClass } from "@/core/auth/components/auth-form.styles";
 import { AccountSetupPersonalStep } from "@/core/auth/google/onboarding/components/AccountSetupPersonalStep";
 import { AccountSetupSecurityStep } from "@/core/auth/google/onboarding/components/AccountSetupSecurityStep";
 import { AccountSetupStepIndicator } from "@/core/auth/google/onboarding/components/AccountSetupStepIndicator";
 import { useAccountSetupWizard } from "@/core/auth/google/onboarding/hooks/useAccountSetupWizard";
+import { ui } from "@/shared/config/uiClasses";
+import { cn } from "@/shared/utils/cn";
 
 export function AccountSetupWizard() {
   const {
@@ -30,77 +32,79 @@ export function AccountSetupWizard() {
 
   if (isLoadingProfile) {
     return (
-      <div className="flex flex-col items-center justify-center py-16">
-        <Loader2 className="size-8 animate-spin text-slate-400" aria-hidden />
-        <p className="mt-4 text-sm tracking-wide text-slate-500">
-          Loading your account…
-        </p>
-      </div>
+      <AuthCardWrapper
+        eyebrow="Complete setup"
+        title="Welcome to Xander Creditors"
+        description="Finish your registration to unlock the platform. This only takes a moment."
+      >
+        <div className={cn(ui.layout.flex.colCenter, "py-12")}>
+          <Loader2 className="size-8 animate-spin text-brand" aria-hidden />
+          <p className={cn("mt-4 text-sm", ui.typography.text.secondary)}>
+            Loading your account…
+          </p>
+        </div>
+      </AuthCardWrapper>
     );
   }
 
   if (profileError || !profile) {
     return (
-      <div className="space-y-4 py-8 text-center">
-        <p className="text-sm text-red-400">
-          {profileError ?? "Unable to load account details."}
-        </p>
-        <button
-          type="button"
-          onClick={() => void loadProfile()}
-          className={cn(
-            ui.compose.button("outline", "md"),
-            "mx-auto gap-2 border-slate-700 text-slate-200",
-          )}
-        >
-          <RefreshCw className="size-4" aria-hidden />
-          Try again
-        </button>
-      </div>
+      <AuthCardWrapper
+        eyebrow="Complete setup"
+        title="Welcome to Xander Creditors"
+        description="Finish your registration to unlock the platform. This only takes a moment."
+      >
+        <div className={cn(ui.layout.stack.md, "py-6 text-center")}>
+          <p className={cn("text-sm", ui.typography.text.destructive)}>
+            {profileError ?? "Unable to load account details."}
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadProfile()}
+            className={cn(authSurfaceButtonClass, "mx-auto gap-2")}
+          >
+            <RefreshCw className="size-4" aria-hidden />
+            Try again
+          </button>
+        </div>
+      </AuthCardWrapper>
     );
   }
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand">
-          Complete setup
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-50">
-          Welcome to Xander Creditors
-        </h1>
-        <p className="max-w-md text-sm leading-relaxed text-slate-400">
-          Finish your registration to unlock the platform. This only takes a
-          moment.
-        </p>
-      </header>
+    <AuthCardWrapper
+      eyebrow="Complete setup"
+      title="Welcome to Xander Creditors"
+      description="Finish your registration to unlock the platform. This only takes a moment."
+    >
+      <div className={ui.layout.stack.lg}>
+        <AccountSetupStepIndicator current={step} />
 
-      <AccountSetupStepIndicator current={step} />
-
-      <div
-        key={step}
-        className="animate-in fade-in slide-in-from-right-2 duration-300"
-      >
-        {step === 1 ? (
-          <AccountSetupPersonalStep
-            profile={profile}
-            draft={personalDraft}
-            isSaving={isSavingProfile}
-            onPatch={patchPersonalDraft}
-            onContinue={() => void goToSecurityStep()}
-          />
-        ) : (
-          <AccountSetupSecurityStep
-            draft={passwordDraft}
-            validation={passwordValidation}
-            isSaving={isSavingPassword}
-            onPatch={patchPasswordDraft}
-            onBack={() => setStep(1)}
-            onSkip={skipPasswordAndFinish}
-            onFinish={() => void savePasswordAndFinish()}
-          />
-        )}
+        <div
+          key={step}
+          className="animate-in fade-in slide-in-from-right-2 duration-300"
+        >
+          {step === 1 ? (
+            <AccountSetupPersonalStep
+              profile={profile}
+              draft={personalDraft}
+              isSaving={isSavingProfile}
+              onPatch={patchPersonalDraft}
+              onContinue={() => void goToSecurityStep()}
+            />
+          ) : (
+            <AccountSetupSecurityStep
+              draft={passwordDraft}
+              validation={passwordValidation}
+              isSaving={isSavingPassword}
+              onPatch={patchPasswordDraft}
+              onBack={() => setStep(1)}
+              onSkip={skipPasswordAndFinish}
+              onFinish={() => void savePasswordAndFinish()}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </AuthCardWrapper>
   );
 }

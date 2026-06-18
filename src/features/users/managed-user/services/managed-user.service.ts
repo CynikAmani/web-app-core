@@ -91,11 +91,12 @@ export class ManagedUserService {
     });
   }
 
-  toggleBlock(userId: string): Promise<ManagedUserDetail> {
+  toggleBlock(userId: string, isBlocked: boolean): Promise<ManagedUserDetail> {
     return executeRequest(async () => {
       try {
         const { data } = await api.patch<ManagedUserDetail>(
           `${adminUserPath(userId)}/block`,
+          { isBlocked },
         );
         return data;
       } catch (error) {

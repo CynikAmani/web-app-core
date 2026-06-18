@@ -80,10 +80,13 @@ export function useManagedUserActions() {
   );
 
   const toggleBlock = useCallback(
-    async (userId: string): Promise<ManagedUserDetail | null> => {
+    async (
+      userId: string,
+      isBlocked: boolean,
+    ): Promise<ManagedUserDetail | null> => {
       setPendingAction(`block-${userId}`);
       try {
-        const updated = await managedUserService.toggleBlock(userId);
+        const updated = await managedUserService.toggleBlock(userId, isBlocked);
         toast.success(
           updated.isBlocked
             ? "Administrative hold applied."

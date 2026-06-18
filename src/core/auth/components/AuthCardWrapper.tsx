@@ -3,6 +3,7 @@ import { ui } from "@/shared/config/uiClasses";
 import { cn } from "@/shared/utils/cn";
 
 interface AuthCardWrapperProps {
+  eyebrow?: string;
   title: string;
   description: string;
   children: ReactNode;
@@ -10,6 +11,7 @@ interface AuthCardWrapperProps {
 }
 
 export function AuthCardWrapper({
+  eyebrow = "Get started",
   title,
   description,
   children,
@@ -32,7 +34,7 @@ export function AuthCardWrapper({
           <div className="p-6 sm:p-7">
             <header className="mb-7 space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
-                Get started
+                {eyebrow}
               </p>
               <h1 className={ui.typography.heading.lg}>{title}</h1>
               <p className={cn("max-w-[32ch] text-sm leading-relaxed", ui.typography.text.secondary)}>

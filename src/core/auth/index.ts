@@ -8,6 +8,7 @@ export { AuthGuard } from "./guards/AuthGuard";
 export { AccountSetupGuard } from "./guards/AccountSetupGuard";
 export { AuthSessionFallback } from "./guards/AuthSessionFallback";
 export { PermissionGuard } from "./components/PermissionGuard";
+export { AccessFallbackView } from "./components/AccessFallbackView";
 export { UnauthorizedView } from "./components/UnauthorizedView";
 export { PasswordResetWizard } from "./components/password-reset/PasswordResetWizard";
 export { AccountAccessPasswordForm } from "./components/account-access/AccountAccessPasswordForm";
@@ -16,7 +17,6 @@ export {
   ContinueWithGoogleButton,
   googleOAuthService,
   useGoogleOAuthCallback,
-  AccountSetupShell,
   AccountSetupWizard,
   useAccountSetupWizard,
   AUTH_CALLBACK_PATH,

@@ -23,7 +23,7 @@ interface ManagedUserTableRowProps {
   isSelected?: boolean;
   isActionPending?: boolean;
   onManage: (userId: string) => void;
-  onToggleBlock: (userId: string) => Promise<void>;
+  onToggleBlock: (userId: string, isBlocked: boolean) => Promise<boolean | void>;
   onSoftDelete: (userId: string) => Promise<void>;
   onRestore: (userId: string) => Promise<void>;
 }
@@ -112,7 +112,9 @@ export function ManagedUserTableRow({
           listStatus={listStatus}
           isPending={isActionPending}
           onManage={() => onManage(user.userId)}
-          onToggleBlock={() => onToggleBlock(user.userId)}
+          onToggleBlock={async () => {
+            await onToggleBlock(user.userId, !user.isBlocked);
+          }}
           onSoftDelete={() => onSoftDelete(user.userId)}
           onRestore={() => onRestore(user.userId)}
         />
